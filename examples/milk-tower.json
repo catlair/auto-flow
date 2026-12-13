@@ -1,11 +1,15 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 v1（未完成）",
+  "name": "燕云·刷奶塔 循环 v2",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
-  "round_uids": [],
-  "round_end_uids": [],
+  "round_uids": [
+    "k_f1"
+  ],
+  "round_end_uids": [
+    "d_reset"
+  ],
   "start": "start",
   "nodes": [
     {
@@ -15,12 +19,12 @@
       "uid": "start",
       "name": "开始",
       "x": 40,
-      "y": 240
+      "y": 260
     },
     {
       "type": "note",
       "params": {
-        "text": "刷奶塔 v1（只含已确认的步骤，未确认的一律不写）\n\n已确认：\n  ① F 暗杀第一只          计数 0 → 1\n  ② 等 500ms\n  ③ 点名字「於突鸟」捡掉落  ← 不按 F（F 是交互，地上有别人的东西会被抢）\n  ④ Space → 双击 → Space\n  ⑤ 等 1.6s，落到第二只背后\n  ⑥ F 暗杀第二只          计数 1 → 2\n  ⑦ 等 500ms\n  ⑧ 点名字「於突鸟」捡掉落\n\n捡完之后做什么：**待补充**，所以这里显式接到「结束」，不猜。\n（节点名里标了「我加的缓冲」的那两个 200ms 是我加的，不是你说的，可以删。）"
+        "text": "刷奶塔 v2（完整循环，一轮 = 杀两只）\n\n① F 暗杀第一只              计数 0 → 1\n② 等 500ms\n③ 点名字「於突鸟」捡掉落     ← 不按 F\n④ Space → 180ms → Space（双击）\n⑤ 等 1.6s，落到第二只背后\n⑥ F 暗杀第二只              计数 1 → 2\n⑦ 等 500ms\n⑧ 点名字「於突鸟」捡掉落\n⑨ 等 500ms\n⑩ Space → 180ms → Space\n⑪ 等 4.5s\n⑫ 按数字 1  → 这一波重置，计数归 0\n   → 回到 ①\n\n捡掉落一律点名字：F 是交互键，地上有别人放的东西就会被抢走。\n节点名里标「我加的」的两个 200ms / 500ms 缓冲是我加的，可以删。"
       },
       "enabled": true,
       "uid": "note",
@@ -39,7 +43,7 @@
       "uid": "k_f1",
       "name": "① 按 F（暗杀第一只）",
       "x": 220,
-      "y": 240
+      "y": 260
     },
     {
       "type": "delay",
@@ -52,7 +56,7 @@
       "uid": "d_k1",
       "name": "② 等 500ms",
       "x": 400,
-      "y": 240
+      "y": 260
     },
     {
       "type": "ocr_click",
@@ -83,7 +87,7 @@
       "uid": "c_loot1",
       "name": "③ 点「於突鸟」捡掉落",
       "x": 1500,
-      "y": 240
+      "y": 260
     },
     {
       "type": "delay",
@@ -96,7 +100,7 @@
       "uid": "d_s1",
       "name": "（我加的缓冲 200ms）",
       "x": 1680,
-      "y": 240
+      "y": 260
     },
     {
       "type": "keyboard",
@@ -109,7 +113,7 @@
       "uid": "k_j1",
       "name": "④ 按 Space（第 1 下）",
       "x": 1860,
-      "y": 240
+      "y": 260
     },
     {
       "type": "delay",
@@ -122,7 +126,7 @@
       "uid": "d_g1",
       "name": "等 180ms（双击间隔）",
       "x": 2040,
-      "y": 240
+      "y": 260
     },
     {
       "type": "keyboard",
@@ -135,7 +139,7 @@
       "uid": "k_j2",
       "name": "④ 按 Space（第 2 下）",
       "x": 2220,
-      "y": 240
+      "y": 260
     },
     {
       "type": "delay",
@@ -148,7 +152,7 @@
       "uid": "d_a1",
       "name": "⑤ 等 1.6s 落到第二只背后",
       "x": 2400,
-      "y": 240
+      "y": 260
     },
     {
       "type": "keyboard",
@@ -161,7 +165,7 @@
       "uid": "k_f2",
       "name": "⑥ 按 F（暗杀第二只）",
       "x": 2580,
-      "y": 240
+      "y": 260
     },
     {
       "type": "delay",
@@ -174,7 +178,7 @@
       "uid": "d_k2",
       "name": "⑦ 等 500ms",
       "x": 2760,
-      "y": 240
+      "y": 260
     },
     {
       "type": "ocr_click",
@@ -205,16 +209,98 @@
       "uid": "c_loot2",
       "name": "⑧ 点「於突鸟」捡掉落",
       "x": 1500,
-      "y": 440
+      "y": 460
     },
     {
-      "type": "end",
-      "params": {},
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 500,
+        "at": "09:00:00"
+      },
       "enabled": true,
-      "uid": "end",
-      "name": "结束（捡完之后待补充）",
+      "uid": "d_s2",
+      "name": "⑨ 等 500ms",
+      "x": 2940,
+      "y": 460
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_j3",
+      "name": "⑩ 按 Space（第 1 下）",
       "x": 3120,
-      "y": 440
+      "y": 460
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 180,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_g2",
+      "name": "等 180ms（双击间隔）",
+      "x": 3300,
+      "y": 460
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_j4",
+      "name": "⑩ 按 Space（第 2 下）",
+      "x": 3480,
+      "y": 460
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 4500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_a2",
+      "name": "⑪ 等 4.5s",
+      "x": 3660,
+      "y": 460
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "1"
+      },
+      "enabled": true,
+      "uid": "k_one",
+      "name": "⑫ 按数字 1（重置这一波）",
+      "x": 3840,
+      "y": 460
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_reset",
+      "name": "（我加的）等 500ms 重置生效",
+      "x": 4020,
+      "y": 460
     }
   ],
   "edges": [
@@ -287,7 +373,49 @@
     {
       "src": "c_loot2",
       "port": "out",
-      "dst": "end",
+      "dst": "d_s2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_s2",
+      "port": "out",
+      "dst": "k_j3",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_j3",
+      "port": "out",
+      "dst": "d_g2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_g2",
+      "port": "out",
+      "dst": "k_j4",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_j4",
+      "port": "out",
+      "dst": "d_a2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_a2",
+      "port": "out",
+      "dst": "k_one",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_one",
+      "port": "out",
+      "dst": "d_reset",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_reset",
+      "port": "out",
+      "dst": "k_f1",
       "dst_side": "left"
     }
   ]
