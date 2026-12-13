@@ -1176,6 +1176,16 @@ class BranchTask(BaseTask):
             self.params.append(ParamDef(
                 f"case{i}_value", f"分支 {i} 取值", "text", "",
                 show_if=show, pick=True, tooltip=CASE_VALUE_TOOLTIP))
+            # 每一路可以有自己的搜索范围。为什么必须支持：同一个词在不同界面含义不同
+            # （「继续」在结算页和别处都在），而分支是按顺序取第一个命中的——没有范围
+            # 就只能全屏找，前面那一路很容易把后面的界面也认成自己。
+            for _k, _label, _dflt in (("search_left_pct", "左", 0),
+                                      ("search_right_pct", "右", 100),
+                                      ("search_top_pct", "上", 0),
+                                      ("search_bottom_pct", "下", 100)):
+                self.params.append(ParamDef(
+                    f"case{i}_{_k}", f"分支 {i} 搜索{_label}边界(%)", "int", _dflt,
+                    min_value=0, max_value=100, show_if=show))
         self.params.append(ParamDef("confidence", "置信度", "float", 0.8, min_value=0.05))
         self.params.append(ParamDef("timeout_s", "等待超时(秒)", "float", 0.0, min_value=0.0,
                                     tooltip=">0 时在超时时间内反复检测，任一路命中即走它"))
@@ -1187,10 +1197,21 @@ class BranchTask(BaseTask):
         conf = float(p.get("confidence", 0.8))
         deadline = _time.monotonic() + float(p.get("timeout_s", 0.0))
 
+        def _pct(i: int, key: str, default: int) -> int:
+            """取某一路的搜索边界；没填/填错都退回默认值（宁可全屏找，也别整路失效）。"""
+            try:
+                return int(p.get(f"case{i}_{key}", default))
+            except (TypeError, ValueError):
+                return default
+
         def pick() -> str:
             for i in range(1, n + 1):
                 if _detect(str(p.get(f"case{i}_kind", "图像存在")),
-                           str(p.get(f"case{i}_value", "")), confidence=conf):
+                           str(p.get(f"case{i}_value", "")), confidence=conf,
+                           left_pct=_pct(i, "search_left_pct", 0),
+                           right_pct=_pct(i, "search_right_pct", 100),
+                           top_pct=_pct(i, "search_top_pct", 0),
+                           bottom_pct=_pct(i, "search_bottom_pct", 100)):
                     return case_port(i)
             return PORT_ELSE
 

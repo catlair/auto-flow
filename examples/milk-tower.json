@@ -1,14 +1,14 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 循环 v7",
+  "name": "燕云·刷奶塔 循环 v8",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
   "round_uids": [
-    "k_f1"
+    "k_f0"
   ],
   "round_end_uids": [
-    "d_reset"
+    "d_one"
   ],
   "start": "start",
   "nodes": [
@@ -19,18 +19,62 @@
       "uid": "start",
       "name": "开始",
       "x": 40,
-      "y": 300
+      "y": 320
     },
     {
       "type": "note",
       "params": {
-        "text": "刷奶塔 v5（一轮 = 杀两只）\n\n① 屏幕上出现「F」提示？没有就等 500ms 再看\n② F 暗杀第一只              计数 0 → 1\n③ 等 500ms\n④ 点名字「於突鸟」捡掉落     ← 不按 F\n   等 500ms\n⑤ 按 Space（单击）→ 等 1.6s\n⑥ 屏幕上出现「F」提示？没有就等 500ms 再看\n⑦ F 暗杀第二只              计数 1 → 2\n⑧ 等 500ms\n⑨ 点名字「於突鸟」捡掉落\n⑩ 等 500ms → 按 Space（单击）→ 等 5s\n⑪ 按数字 1（vk:18；这一波重置，计数归 0）—— 数字键必须用虚拟键码，字符 \"1\" 游戏不认\n⑫ 等 1s → 回到 ①\n\n为什么先判 F：F 是交互键，没目标时按下去会去开地上的路牌/别人放的东西。\n判据用正则 ^F$（只认单独的 F，不认右侧的 F5/F6/F8）。"
+        "text": "刷奶塔 v8 —— 按左上角计数分派，不再按时间线硬走\n\n左上角「剿灭白雀经阁据点内突袭 X/10」的 X 只会是 0 / 1 / 2：\n  0 = 这一波刚开始（两只都没杀）→ 杀第一只\n  1 = 第一只已杀            → 捡掉落 → 跳 → 杀第二只\n  2 = 两只都杀完            → 捡掉落 → 跳 → 等 6s → 按 1 重置\n\n每一步做完都回到「看计数」重新分派，所以某一步没成功时会自动重试，\n而不是照着时间线一路走错（这正是 v4 摔死的原因）。\n\n关键：数字键必须用虚拟键码 vk:18（字符 \"1\" 游戏不认）；\n捡掉落点名字「於突鸟」，不按 F（F 是交互，地上有别人放的东西会被抢）。"
       },
       "enabled": true,
       "uid": "note",
       "name": "使用说明（不执行）",
       "x": 40,
       "y": 40
+    },
+    {
+      "type": "branch",
+      "params": {
+        "case_count": 3,
+        "case1_kind": "文字匹配",
+        "case1_value": "0\\s*/\\s*10",
+        "case1_search_left_pct": 0,
+        "case1_search_right_pct": 30,
+        "case1_search_top_pct": 20,
+        "case1_search_bottom_pct": 36,
+        "case2_kind": "文字匹配",
+        "case2_value": "1\\s*/\\s*10",
+        "case2_search_left_pct": 0,
+        "case2_search_right_pct": 30,
+        "case2_search_top_pct": 20,
+        "case2_search_bottom_pct": 36,
+        "case3_kind": "文字匹配",
+        "case3_value": "2\\s*/\\s*10",
+        "case3_search_left_pct": 0,
+        "case3_search_right_pct": 30,
+        "case3_search_top_pct": 20,
+        "case3_search_bottom_pct": 36,
+        "confidence": 0.8,
+        "timeout_s": 0
+      },
+      "enabled": true,
+      "uid": "c_cnt",
+      "name": "判定·左边计数是几",
+      "x": 220,
+      "y": 320
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1000,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_unk",
+      "name": "认不出计数·等 1s 再看",
+      "x": 220,
+      "y": 460
     },
     {
       "type": "condition",
@@ -48,10 +92,10 @@
         "search_bottom_pct": 85
       },
       "enabled": true,
-      "uid": "c_f1",
-      "name": "① 屏幕上有「F」提示吗？",
-      "x": 220,
-      "y": 300
+      "uid": "c_f0",
+      "name": "有「F」提示吗？",
+      "x": 460,
+      "y": 200
     },
     {
       "type": "keyboard",
@@ -61,10 +105,10 @@
         "keys": "vk:3"
       },
       "enabled": true,
-      "uid": "k_f1",
-      "name": "② 按 F（暗杀第一只）",
-      "x": 400,
-      "y": 220
+      "uid": "k_f0",
+      "name": "按 F（暗杀第一只）",
+      "x": 640,
+      "y": 200
     },
     {
       "type": "delay",
@@ -74,10 +118,10 @@
         "at": "09:00:00"
       },
       "enabled": true,
-      "uid": "d_wf1",
-      "name": "没 F·等 500ms 再看",
-      "x": 220,
-      "y": 420
+      "uid": "d_wf0",
+      "name": "没 F·等 500ms",
+      "x": 460,
+      "y": 300
     },
     {
       "type": "delay",
@@ -87,10 +131,31 @@
         "at": "09:00:00"
       },
       "enabled": true,
-      "uid": "d_k1",
-      "name": "③ 等 500ms",
-      "x": 580,
-      "y": 220
+      "uid": "d_k0",
+      "name": "等 500ms",
+      "x": 820,
+      "y": 200
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "1\\s*/\\s*10",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 0,
+        "search_left_pct": 0,
+        "search_right_pct": 30,
+        "search_top_pct": 20,
+        "search_bottom_pct": 36
+      },
+      "enabled": true,
+      "uid": "c_ok0",
+      "name": "计数变 1 了吗？",
+      "x": 1000,
+      "y": 200
     },
     {
       "type": "ocr_click",
@@ -119,9 +184,9 @@
       },
       "enabled": true,
       "uid": "c_loot1",
-      "name": "④ 点「於突鸟」捡掉落",
-      "x": 1500,
-      "y": 220
+      "name": "点「於突鸟」捡掉落",
+      "x": 460,
+      "y": 560
     },
     {
       "type": "delay",
@@ -132,9 +197,9 @@
       },
       "enabled": true,
       "uid": "d_s1",
-      "name": "④ 等 500ms（捡完再起跳）",
-      "x": 940,
-      "y": 220
+      "name": "等 500ms",
+      "x": 640,
+      "y": 560
     },
     {
       "type": "keyboard",
@@ -145,22 +210,22 @@
       },
       "enabled": true,
       "uid": "k_j1",
-      "name": "⑤ 按 Space（跳到第二只）",
-      "x": 1120,
-      "y": 220
+      "name": "按 Space（跳到第二只）",
+      "x": 820,
+      "y": 560
     },
     {
       "type": "delay",
       "params": {
         "mode": "延时毫秒",
-        "ms": 2000,
+        "ms": 1600,
         "at": "09:00:00"
       },
       "enabled": true,
       "uid": "d_a1",
-      "name": "⑤ 等 1.6s",
-      "x": 1300,
-      "y": 220
+      "name": "等 1.6s",
+      "x": 1000,
+      "y": 560
     },
     {
       "type": "condition",
@@ -178,10 +243,10 @@
         "search_bottom_pct": 85
       },
       "enabled": true,
-      "uid": "c_f2",
-      "name": "⑥ 屏幕上有「F」提示吗？",
-      "x": 1480,
-      "y": 300
+      "uid": "c_f1",
+      "name": "有「F」提示吗？",
+      "x": 1180,
+      "y": 560
     },
     {
       "type": "keyboard",
@@ -191,10 +256,10 @@
         "keys": "vk:3"
       },
       "enabled": true,
-      "uid": "k_f2",
-      "name": "⑦ 按 F（暗杀第二只）",
-      "x": 1633,
-      "y": 112
+      "uid": "k_f1",
+      "name": "按 F（暗杀第二只）",
+      "x": 1360,
+      "y": 560
     },
     {
       "type": "delay",
@@ -204,23 +269,44 @@
         "at": "09:00:00"
       },
       "enabled": true,
-      "uid": "d_wf2",
-      "name": "没 F·等 500ms 再看",
-      "x": 1480,
-      "y": 420
+      "uid": "d_wf1",
+      "name": "没 F·等 500ms",
+      "x": 1180,
+      "y": 660
     },
     {
       "type": "delay",
       "params": {
         "mode": "延时毫秒",
-        "ms": 700,
+        "ms": 500,
         "at": "09:00:00"
       },
       "enabled": true,
-      "uid": "d_k2",
-      "name": "⑧ 等 500ms",
-      "x": 1840,
-      "y": 220
+      "uid": "d_k1",
+      "name": "等 500ms",
+      "x": 1540,
+      "y": 560
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "2\\s*/\\s*10",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 0,
+        "search_left_pct": 0,
+        "search_right_pct": 30,
+        "search_top_pct": 20,
+        "search_bottom_pct": 36
+      },
+      "enabled": true,
+      "uid": "c_ok1",
+      "name": "计数变 2 了吗？",
+      "x": 1720,
+      "y": 560
     },
     {
       "type": "ocr_click",
@@ -249,9 +335,9 @@
       },
       "enabled": true,
       "uid": "c_loot2",
-      "name": "⑨ 点「於突鸟」捡掉落",
-      "x": 1500,
-      "y": 460
+      "name": "点「於突鸟」捡掉落",
+      "x": 460,
+      "y": 760
     },
     {
       "type": "delay",
@@ -262,9 +348,9 @@
       },
       "enabled": true,
       "uid": "d_s2",
-      "name": "⑩ 等 500ms",
-      "x": 2180,
-      "y": 460
+      "name": "等 500ms",
+      "x": 640,
+      "y": 760
     },
     {
       "type": "keyboard",
@@ -274,23 +360,44 @@
         "keys": "vk:49"
       },
       "enabled": true,
-      "uid": "k_j3",
-      "name": "⑩ 按 Space（跳去下一波）",
-      "x": 2360,
-      "y": 460
+      "uid": "k_j2",
+      "name": "按 Space（跳去下一波）",
+      "x": 820,
+      "y": 760
     },
     {
       "type": "delay",
       "params": {
         "mode": "延时毫秒",
-        "ms": 5000,
+        "ms": 6000,
         "at": "09:00:00"
       },
       "enabled": true,
       "uid": "d_a2",
-      "name": "⑩ 等 5s",
-      "x": 2540,
-      "y": 460
+      "name": "等 6s",
+      "x": 1000,
+      "y": 760
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "0\\s*/\\s*10",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 0,
+        "search_left_pct": 0,
+        "search_right_pct": 30,
+        "search_top_pct": 20,
+        "search_bottom_pct": 36
+      },
+      "enabled": true,
+      "uid": "c_zero",
+      "name": "计数回到 0 了吗？",
+      "x": 1180,
+      "y": 760
     },
     {
       "type": "keyboard",
@@ -301,9 +408,9 @@
       },
       "enabled": true,
       "uid": "k_one",
-      "name": "⑪ 按数字 1（vk:18，重置这一波）",
-      "x": 2720,
-      "y": 460
+      "name": "按数字 1（vk:18）重置这一波",
+      "x": 1360,
+      "y": 860
     },
     {
       "type": "delay",
@@ -313,15 +420,111 @@
         "at": "09:00:00"
       },
       "enabled": true,
-      "uid": "d_reset",
-      "name": "⑫ 等 1s（再回 ①）",
-      "x": 2900,
-      "y": 460
+      "uid": "d_one",
+      "name": "等 1s（重置生效）",
+      "x": 1540,
+      "y": 860
     }
   ],
   "edges": [
     {
       "src": "start",
+      "port": "out",
+      "dst": "c_cnt",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_cnt",
+      "port": "case:1",
+      "dst": "c_f0",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_cnt",
+      "port": "case:2",
+      "dst": "c_loot1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_cnt",
+      "port": "case:3",
+      "dst": "c_loot2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_cnt",
+      "port": "else",
+      "dst": "d_unk",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_unk",
+      "port": "out",
+      "dst": "c_cnt",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f0",
+      "port": "true",
+      "dst": "k_f0",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f0",
+      "port": "false",
+      "dst": "d_wf0",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_wf0",
+      "port": "out",
+      "dst": "c_f0",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_f0",
+      "port": "out",
+      "dst": "d_k0",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_k0",
+      "port": "out",
+      "dst": "c_ok0",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_ok0",
+      "port": "true",
+      "dst": "c_cnt",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_ok0",
+      "port": "false",
+      "dst": "c_f0",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_loot1",
+      "port": "out",
+      "dst": "d_s1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_s1",
+      "port": "out",
+      "dst": "k_j1",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_j1",
+      "port": "out",
+      "dst": "d_a1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_a1",
       "port": "out",
       "dst": "c_f1",
       "dst_side": "left"
@@ -353,61 +556,19 @@
     {
       "src": "d_k1",
       "port": "out",
-      "dst": "c_loot1",
+      "dst": "c_ok1",
       "dst_side": "left"
     },
     {
-      "src": "c_loot1",
-      "port": "out",
-      "dst": "d_s1",
-      "dst_side": "left"
-    },
-    {
-      "src": "d_s1",
-      "port": "out",
-      "dst": "k_j1",
-      "dst_side": "left"
-    },
-    {
-      "src": "k_j1",
-      "port": "out",
-      "dst": "d_a1",
-      "dst_side": "left"
-    },
-    {
-      "src": "d_a1",
-      "port": "out",
-      "dst": "c_f2",
-      "dst_side": "left"
-    },
-    {
-      "src": "c_f2",
+      "src": "c_ok1",
       "port": "true",
-      "dst": "k_f2",
+      "dst": "c_cnt",
       "dst_side": "left"
     },
     {
-      "src": "c_f2",
+      "src": "c_ok1",
       "port": "false",
-      "dst": "d_wf2",
-      "dst_side": "left"
-    },
-    {
-      "src": "d_wf2",
-      "port": "out",
-      "dst": "c_f2",
-      "dst_side": "left"
-    },
-    {
-      "src": "k_f2",
-      "port": "out",
-      "dst": "d_k2",
-      "dst_side": "left"
-    },
-    {
-      "src": "d_k2",
-      "port": "out",
-      "dst": "c_loot2",
+      "dst": "c_f1",
       "dst_side": "left"
     },
     {
@@ -419,11 +580,11 @@
     {
       "src": "d_s2",
       "port": "out",
-      "dst": "k_j3",
+      "dst": "k_j2",
       "dst_side": "left"
     },
     {
-      "src": "k_j3",
+      "src": "k_j2",
       "port": "out",
       "dst": "d_a2",
       "dst_side": "left"
@@ -431,19 +592,31 @@
     {
       "src": "d_a2",
       "port": "out",
+      "dst": "c_zero",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_zero",
+      "port": "true",
+      "dst": "c_cnt",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_zero",
+      "port": "false",
       "dst": "k_one",
       "dst_side": "left"
     },
     {
       "src": "k_one",
       "port": "out",
-      "dst": "d_reset",
+      "dst": "d_one",
       "dst_side": "left"
     },
     {
-      "src": "d_reset",
+      "src": "d_one",
       "port": "out",
-      "dst": "c_f1",
+      "dst": "c_zero",
       "dst_side": "left"
     }
   ]

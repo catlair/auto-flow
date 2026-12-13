@@ -440,3 +440,33 @@ def test_drop_own_window_hits(monkeypatch):
     # 拿不到窗口列表时什么都不剔（行为退回改动前，不能因为读不到就全丢）
     monkeypatch.setattr(selfmask, "own_window_rects", lambda force=False: [])
     assert len(ocr.drop_own_window_hits(hits)) == 2
+
+
+def test_branch_case_search_region(monkeypatch):
+    """分支每一路的搜索范围要真的传给检测函数。
+
+    以前没有这个能力：caseN_search_* 写在 JSON 里也被静默忽略，全屏找——
+    而分支是按顺序取第一个命中，前一路很容易把后面的界面也认成自己。
+    """
+    from tasks import builtin
+    seen = []
+
+    def fake(kind, value="", **kw):
+        seen.append((value, kw.get("left_pct"), kw.get("right_pct"),
+                     kw.get("top_pct"), kw.get("bottom_pct")))
+        return value == "hit"
+
+    monkeypatch.setattr(builtin, "_detect", fake)
+    task = builtin.BranchTask()
+    p = {"case_count": 2,
+         "case1_kind": "文字匹配", "case1_value": "a", "case1_search_left_pct": 0,
+         "case1_search_right_pct": 30, "case1_search_top_pct": 20, "case1_search_bottom_pct": 36,
+         "case2_kind": "文字存在", "case2_value": "hit"}
+    ports = []
+    ctx = type("C", (), {"params": p, "player": type("P", (), {"stopping": False})(),
+                         "set_port": lambda self, port: ports.append(port)})()
+    task.run(ctx)
+    assert ports and ports[0] == "case:2"
+    assert seen[0] == ("a", 0, 30, 20, 36), seen[0]
+    # 没填范围的第二路退回全屏
+    assert seen[1] == ("hit", 0, 100, 0, 100), seen[1]
