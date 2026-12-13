@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 循环 v2",
+  "name": "燕云·刷奶塔 循环 v3",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
@@ -24,7 +24,7 @@
     {
       "type": "note",
       "params": {
-        "text": "刷奶塔 v2（完整循环，一轮 = 杀两只）\n\n① F 暗杀第一只              计数 0 → 1\n② 等 500ms\n③ 点名字「於突鸟」捡掉落     ← 不按 F\n④ Space → 180ms → Space（双击）\n⑤ 等 1.6s，落到第二只背后\n⑥ F 暗杀第二只              计数 1 → 2\n⑦ 等 500ms\n⑧ 点名字「於突鸟」捡掉落\n⑨ 等 500ms\n⑩ Space → 180ms → Space\n⑪ 等 4.5s\n⑫ 按数字 1  → 这一波重置，计数归 0\n   → 回到 ①\n\n捡掉落一律点名字：F 是交互键，地上有别人放的东西就会被抢走。\n节点名里标「我加的」的两个 200ms / 500ms 缓冲是我加的，可以删。"
+        "text": "刷奶塔 v2（完整循环，一轮 = 杀两只）\n\n① F 暗杀第一只              计数 0 → 1\n② 等 500ms\n③ 点名字「於突鸟」捡掉落     ← 不按 F\n④ 按 Space（单击）\n⑤ 等 1.6s，落到第二只背后\n⑥ F 暗杀第二只              计数 1 → 2\n⑦ 等 500ms\n⑧ 点名字「於突鸟」捡掉落\n⑨ 等 500ms\n⑩ 按 Space（单击）\n⑪ 等 4.5s\n⑫ 按数字 1  → 这一波重置，计数归 0\n   → 回到 ①\n\n捡掉落一律点名字：F 是交互键，地上有别人放的东西就会被抢走。\n节点名里标「我加的」的两个 200ms / 500ms 缓冲是我加的，可以删。"
       },
       "enabled": true,
       "uid": "note",
@@ -111,34 +111,8 @@
       },
       "enabled": true,
       "uid": "k_j1",
-      "name": "④ 按 Space（第 1 下）",
+      "name": "④ 按 Space（跳到第二只）",
       "x": 1860,
-      "y": 260
-    },
-    {
-      "type": "delay",
-      "params": {
-        "mode": "延时毫秒",
-        "ms": 180,
-        "at": "09:00:00"
-      },
-      "enabled": true,
-      "uid": "d_g1",
-      "name": "等 180ms（双击间隔）",
-      "x": 2040,
-      "y": 260
-    },
-    {
-      "type": "keyboard",
-      "params": {
-        "mode": "key",
-        "text": "",
-        "keys": "vk:49"
-      },
-      "enabled": true,
-      "uid": "k_j2",
-      "name": "④ 按 Space（第 2 下）",
-      "x": 2220,
       "y": 260
     },
     {
@@ -233,34 +207,8 @@
       },
       "enabled": true,
       "uid": "k_j3",
-      "name": "⑩ 按 Space（第 1 下）",
+      "name": "⑩ 按 Space（跳去下一波）",
       "x": 3120,
-      "y": 460
-    },
-    {
-      "type": "delay",
-      "params": {
-        "mode": "延时毫秒",
-        "ms": 180,
-        "at": "09:00:00"
-      },
-      "enabled": true,
-      "uid": "d_g2",
-      "name": "等 180ms（双击间隔）",
-      "x": 3300,
-      "y": 460
-    },
-    {
-      "type": "keyboard",
-      "params": {
-        "mode": "key",
-        "text": "",
-        "keys": "vk:49"
-      },
-      "enabled": true,
-      "uid": "k_j4",
-      "name": "⑩ 按 Space（第 2 下）",
-      "x": 3480,
       "y": 460
     },
     {
@@ -337,18 +285,6 @@
     {
       "src": "k_j1",
       "port": "out",
-      "dst": "d_g1",
-      "dst_side": "left"
-    },
-    {
-      "src": "d_g1",
-      "port": "out",
-      "dst": "k_j2",
-      "dst_side": "left"
-    },
-    {
-      "src": "k_j2",
-      "port": "out",
       "dst": "d_a1",
       "dst_side": "left"
     },
@@ -384,18 +320,6 @@
     },
     {
       "src": "k_j3",
-      "port": "out",
-      "dst": "d_g2",
-      "dst_side": "left"
-    },
-    {
-      "src": "d_g2",
-      "port": "out",
-      "dst": "k_j4",
-      "dst_side": "left"
-    },
-    {
-      "src": "k_j4",
       "port": "out",
       "dst": "d_a2",
       "dst_side": "left"
