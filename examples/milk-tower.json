@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 循环 v4",
+  "name": "燕云·刷奶塔 循环 v5",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
@@ -19,18 +19,39 @@
       "uid": "start",
       "name": "开始",
       "x": 40,
-      "y": 260
+      "y": 300
     },
     {
       "type": "note",
       "params": {
-        "text": "刷奶塔 v2（完整循环，一轮 = 杀两只）\n\n① F 暗杀第一只              计数 0 → 1\n② 等 500ms\n③ 点名字「於突鸟」捡掉落     ← 不按 F\n④ 按 Space（单击）\n⑤ 等 1.6s，落到第二只背后\n⑥ F 暗杀第二只              计数 1 → 2\n⑦ 等 500ms\n⑧ 点名字「於突鸟」捡掉落\n⑨ 等 500ms\n⑩ 按 Space（单击）\n⑪ 等 5s\n⑫ 按数字 1  → 这一波重置，计数归 0\n   等 1s → 回到 ①\n\n捡掉落一律点名字：F 是交互键，地上有别人放的东西就会被抢走。\n节点名里标「我加的」的 200ms 缓冲是我加的，可以删。"
+        "text": "刷奶塔 v5（一轮 = 杀两只）\n\n① 屏幕上出现「F」提示？没有就等 500ms 再看\n② F 暗杀第一只              计数 0 → 1\n③ 等 500ms\n④ 点名字「於突鸟」捡掉落     ← 不按 F\n⑤ 按 Space（单击）→ 等 1.6s\n⑥ 屏幕上出现「F」提示？没有就等 500ms 再看\n⑦ F 暗杀第二只              计数 1 → 2\n⑧ 等 500ms\n⑨ 点名字「於突鸟」捡掉落\n⑩ 等 500ms → 按 Space（单击）→ 等 5s\n⑪ 按数字 1（这一波重置，计数归 0）\n⑫ 等 1s → 回到 ①\n\n为什么先判 F：F 是交互键，没目标时按下去会去开地上的路牌/别人放的东西。\n判据用正则 ^F$（只认单独的 F，不认右侧的 F5/F6/F8）。"
       },
       "enabled": true,
       "uid": "note",
       "name": "使用说明（不执行）",
       "x": 40,
       "y": 40
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "^F$",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 1,
+        "search_left_pct": 15,
+        "search_right_pct": 97,
+        "search_top_pct": 25,
+        "search_bottom_pct": 85
+      },
+      "enabled": true,
+      "uid": "c_f1",
+      "name": "① 屏幕上有「F」提示吗？",
+      "x": 220,
+      "y": 300
     },
     {
       "type": "keyboard",
@@ -41,9 +62,22 @@
       },
       "enabled": true,
       "uid": "k_f1",
-      "name": "① 按 F（暗杀第一只）",
+      "name": "② 按 F（暗杀第一只）",
+      "x": 400,
+      "y": 220
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_wf1",
+      "name": "没 F·等 500ms 再看",
       "x": 220,
-      "y": 260
+      "y": 420
     },
     {
       "type": "delay",
@@ -54,9 +88,9 @@
       },
       "enabled": true,
       "uid": "d_k1",
-      "name": "② 等 500ms",
-      "x": 400,
-      "y": 260
+      "name": "③ 等 500ms",
+      "x": 580,
+      "y": 220
     },
     {
       "type": "ocr_click",
@@ -85,9 +119,9 @@
       },
       "enabled": true,
       "uid": "c_loot1",
-      "name": "③ 点「於突鸟」捡掉落",
+      "name": "④ 点「於突鸟」捡掉落",
       "x": 1500,
-      "y": 260
+      "y": 220
     },
     {
       "type": "delay",
@@ -99,8 +133,8 @@
       "enabled": true,
       "uid": "d_s1",
       "name": "（我加的缓冲 200ms）",
-      "x": 1680,
-      "y": 260
+      "x": 940,
+      "y": 220
     },
     {
       "type": "keyboard",
@@ -111,9 +145,9 @@
       },
       "enabled": true,
       "uid": "k_j1",
-      "name": "④ 按 Space（跳到第二只）",
-      "x": 1860,
-      "y": 260
+      "name": "⑤ 按 Space（跳到第二只）",
+      "x": 1120,
+      "y": 220
     },
     {
       "type": "delay",
@@ -124,9 +158,30 @@
       },
       "enabled": true,
       "uid": "d_a1",
-      "name": "⑤ 等 1.6s 落到第二只背后",
-      "x": 2400,
-      "y": 260
+      "name": "⑤ 等 1.6s",
+      "x": 1300,
+      "y": 220
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "^F$",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 1,
+        "search_left_pct": 15,
+        "search_right_pct": 97,
+        "search_top_pct": 25,
+        "search_bottom_pct": 85
+      },
+      "enabled": true,
+      "uid": "c_f2",
+      "name": "⑥ 屏幕上有「F」提示吗？",
+      "x": 1480,
+      "y": 300
     },
     {
       "type": "keyboard",
@@ -137,9 +192,22 @@
       },
       "enabled": true,
       "uid": "k_f2",
-      "name": "⑥ 按 F（暗杀第二只）",
-      "x": 2580,
-      "y": 260
+      "name": "⑦ 按 F（暗杀第二只）",
+      "x": 1660,
+      "y": 220
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_wf2",
+      "name": "没 F·等 500ms 再看",
+      "x": 1480,
+      "y": 420
     },
     {
       "type": "delay",
@@ -150,9 +218,9 @@
       },
       "enabled": true,
       "uid": "d_k2",
-      "name": "⑦ 等 500ms",
-      "x": 2760,
-      "y": 260
+      "name": "⑧ 等 500ms",
+      "x": 1840,
+      "y": 220
     },
     {
       "type": "ocr_click",
@@ -181,7 +249,7 @@
       },
       "enabled": true,
       "uid": "c_loot2",
-      "name": "⑧ 点「於突鸟」捡掉落",
+      "name": "⑨ 点「於突鸟」捡掉落",
       "x": 1500,
       "y": 460
     },
@@ -194,8 +262,8 @@
       },
       "enabled": true,
       "uid": "d_s2",
-      "name": "⑨ 等 500ms",
-      "x": 2940,
+      "name": "⑩ 等 500ms",
+      "x": 2180,
       "y": 460
     },
     {
@@ -208,7 +276,7 @@
       "enabled": true,
       "uid": "k_j3",
       "name": "⑩ 按 Space（跳去下一波）",
-      "x": 3120,
+      "x": 2360,
       "y": 460
     },
     {
@@ -220,8 +288,8 @@
       },
       "enabled": true,
       "uid": "d_a2",
-      "name": "⑪ 等 5s",
-      "x": 3660,
+      "name": "⑩ 等 5s",
+      "x": 2540,
       "y": 460
     },
     {
@@ -233,8 +301,8 @@
       },
       "enabled": true,
       "uid": "k_one",
-      "name": "⑫ 按数字 1（重置这一波）",
-      "x": 3840,
+      "name": "⑪ 按数字 1（重置这一波）",
+      "x": 2720,
       "y": 460
     },
     {
@@ -246,8 +314,8 @@
       },
       "enabled": true,
       "uid": "d_reset",
-      "name": "⑫ 之后等 1s（再回 ①）",
-      "x": 4020,
+      "name": "⑫ 等 1s（再回 ①）",
+      "x": 2900,
       "y": 460
     }
   ],
@@ -255,7 +323,25 @@
     {
       "src": "start",
       "port": "out",
+      "dst": "c_f1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f1",
+      "port": "true",
       "dst": "k_f1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f1",
+      "port": "false",
+      "dst": "d_wf1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_wf1",
+      "port": "out",
+      "dst": "c_f1",
       "dst_side": "left"
     },
     {
@@ -291,7 +377,25 @@
     {
       "src": "d_a1",
       "port": "out",
+      "dst": "c_f2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f2",
+      "port": "true",
       "dst": "k_f2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f2",
+      "port": "false",
+      "dst": "d_wf2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_wf2",
+      "port": "out",
+      "dst": "c_f2",
       "dst_side": "left"
     },
     {
@@ -339,7 +443,7 @@
     {
       "src": "d_reset",
       "port": "out",
-      "dst": "k_f1",
+      "dst": "c_f1",
       "dst_side": "left"
     }
   ]
