@@ -25,7 +25,7 @@
     {
       "type": "note",
       "params": {
-        "text": "刷奶塔 v8 —— 按左上角计数分派，不再按时间线硬走\n\n左上角「剿灭白雀经阁据点内突袭 X/10」的 X 只会是 0 / 1 / 2：\n  0 = 这一波刚开始（两只都没杀）→ 杀第一只\n  1 = 第一只已杀            → 捡掉落 → 跳 → 杀第二只\n  2 = 两只都杀完            → 捡掉落 → Space 拉怪飞上天 → 等 6s → 按 1 千斤坠落地\n\n每一步做完都回到「看计数」重新分派，所以某一步没成功时会自动重试，\n而不是照着时间线一路走错（这正是 v4 摔死的原因）。\n\n关键：数字键必须用虚拟键码 vk:18（字符 \"1\" 游戏不认）；\n捡掉落点名字「於突鸟」，不按 F（F 是交互，地上有别人放的东西会被抢）。"
+        "text": "刷奶塔 v8 —— 按左上角计数分派，不再按时间线硬走\n\n左上角「剿灭白雀经阁据点内突袭 X/10」的 X 只会是 0 / 1 / 2：\n  0 = 这一波刚开始（两只都没杀）→ 杀第一只\n  1 = 第一只已杀            → 捡掉落 → 跳 → 杀第二只\n  2 = 两只都杀完            → 捡掉落 → Space 拉怪飞上天 → 等 6s → 按 1 千斤坠落地\n\n每一步做完都回到「看计数」重新分派，所以某一步没成功时会自动重试，\n而不是照着时间线一路走错（这正是 v4 摔死的原因）。\n\n关键：数字键必须用虚拟键码 vk:18（字符 \"1\" 游戏不认）；\n捡掉落点名字「於突鸟」，不按 F（F 是交互，地上有别人放的东西会被抢）。\n\n【计数正则】`0\\s*[/／|｜]\\s*1\\s*0` —— 斜杠可能是全角「／」，数字间也可能有空格，\n所以三种分隔符都认。日志里没命中时会把区域内的文字全打出来，照那个改。"
       },
       "enabled": true,
       "uid": "note",
@@ -38,19 +38,19 @@
       "params": {
         "case_count": 3,
         "case1_kind": "文字匹配",
-        "case1_value": "0\\s*/\\s*10",
+        "case1_value": "0\\s*[/／|｜]\\s*1\\s*0",
         "case1_search_left_pct": 0,
         "case1_search_right_pct": 30,
         "case1_search_top_pct": 20,
         "case1_search_bottom_pct": 36,
         "case2_kind": "文字匹配",
-        "case2_value": "1\\s*/\\s*10",
+        "case2_value": "1\\s*[/／|｜]\\s*1\\s*0",
         "case2_search_left_pct": 0,
         "case2_search_right_pct": 30,
         "case2_search_top_pct": 20,
         "case2_search_bottom_pct": 36,
         "case3_kind": "文字匹配",
-        "case3_value": "2\\s*/\\s*10",
+        "case3_value": "2\\s*[/／|｜]\\s*1\\s*0",
         "case3_search_left_pct": 0,
         "case3_search_right_pct": 30,
         "case3_search_top_pct": 20,
@@ -142,7 +142,7 @@
       "params": {
         "check": "文字匹配",
         "image_path": "",
-        "text": "1\\s*/\\s*10",
+        "text": "1\\s*[/／|｜]\\s*1\\s*0",
         "model_path": "",
         "label": "",
         "confidence": 0.8,
@@ -293,7 +293,7 @@
       "params": {
         "check": "文字匹配",
         "image_path": "",
-        "text": "2\\s*/\\s*10",
+        "text": "2\\s*[/／|｜]\\s*1\\s*0",
         "model_path": "",
         "label": "",
         "confidence": 0.8,

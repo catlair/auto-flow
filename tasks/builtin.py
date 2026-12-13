@@ -919,7 +919,11 @@ def _detect(kind: str, value: str = "", *, confidence: float = 0.8,
             if rx.search(h.text):
                 logger.info("文字匹配：/%s/ 命中「%s」(%d,%d)", value, h.text[:20], h.x, h.y)
                 return True
-        logger.info("文字匹配：/%s/ 没命中（范围内 %d 段文字）", value, len(kept))
+        # 没命中时把范围内的文字**打出来**：正则写错、区域圈错、OCR 把字符认错，
+        # 三种情况的日志长得一模一样，不打印实际文本就只能靠猜。
+        logger.info("文字匹配：/%s/ 没命中（范围内 %d 段文字：%s）",
+                    value, len(kept),
+                    " | ".join(h.text[:14] for h in kept[:8]) or "（空）")
         return False
     if kind == "目标存在(YOLO)":
         from core.paths import default_model
