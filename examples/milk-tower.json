@@ -1,0 +1,384 @@
+{
+  "version": 4,
+  "name": "燕云·刷奶塔 循环 v1",
+  "speed": 1,
+  "repeat": 1,
+  "max_rounds": 0,
+  "round_uids": [
+    "k_f1"
+  ],
+  "round_end_uids": [
+    "c_loot2"
+  ],
+  "start": "start",
+  "nodes": [
+    {
+      "type": "start",
+      "params": {},
+      "enabled": true,
+      "uid": "start",
+      "name": "开始",
+      "x": 40,
+      "y": 260
+    },
+    {
+      "type": "note",
+      "params": {
+        "text": "刷奶塔 v1\n一轮 = 杀两只（左上角计数 0→1→2，杀完两只这波结束，下一波回 0）。\n\n循环：\n  ① 按 F 暗杀面前那只（计数 0→1）\n  ② 等 500ms → 点名字「於突鸟」捡掉落（**不按 F**：F 是交互，地上有别人放的东西会被抢）\n  ③ Space×2 → 等 1.6s，落到第二只背后\n  ④ 按 F 暗杀（计数 1→2）\n  ⑤ 等 500ms → 点名字捡掉落\n  ⑥ Space×2 → 等 1.6s → 回到 ①\n\n站位无法保证，脚本只依赖画面上的「於突鸟」名字标签。"
+      },
+      "enabled": true,
+      "uid": "note",
+      "name": "使用说明（不执行）",
+      "x": 40,
+      "y": 40
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:3"
+      },
+      "enabled": true,
+      "uid": "k_f1",
+      "name": "按 F（暗杀第一只）",
+      "x": 220,
+      "y": 260
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_k1",
+      "name": "等 500ms（掉落浮出）",
+      "x": 400,
+      "y": 260
+    },
+    {
+      "type": "ocr_click",
+      "params": {
+        "text": "於突鸟",
+        "match_mode": "包含",
+        "action": "click",
+        "timeout_s": 2,
+        "interval_ms": 200,
+        "not_found": "跳过",
+        "click_pos": "目标中心",
+        "rel_x": 50,
+        "rel_y": 50,
+        "inset": 0,
+        "offset_x": 0,
+        "offset_y": 0,
+        "search_left_pct": 40,
+        "search_right_pct": 95,
+        "search_top_pct": 28,
+        "search_bottom_pct": 78,
+        "pick": "第一个",
+        "verify_text": "",
+        "verify_timeout_s": 1,
+        "verify_retries": 0,
+        "verify_fail": "继续走下一步"
+      },
+      "enabled": true,
+      "uid": "c_loot1",
+      "name": "点名字「於突鸟」捡掉落①",
+      "x": 1500,
+      "y": 260
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 300,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_s1",
+      "name": "等 300ms",
+      "x": 1680,
+      "y": 260
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_j1",
+      "name": "按 Space（第 1 下）",
+      "x": 1860,
+      "y": 260
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 180,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_g1",
+      "name": "等 180ms（双击间隔）",
+      "x": 2040,
+      "y": 260
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_j2",
+      "name": "按 Space（第 2 下·传送）",
+      "x": 2220,
+      "y": 260
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1600,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_a1",
+      "name": "等 1.6s 落到第二只背后",
+      "x": 2400,
+      "y": 260
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:3"
+      },
+      "enabled": true,
+      "uid": "k_f2",
+      "name": "按 F（暗杀第二只）",
+      "x": 2580,
+      "y": 260
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_k2",
+      "name": "等 500ms（掉落浮出）",
+      "x": 2760,
+      "y": 260
+    },
+    {
+      "type": "ocr_click",
+      "params": {
+        "text": "於突鸟",
+        "match_mode": "包含",
+        "action": "click",
+        "timeout_s": 2,
+        "interval_ms": 200,
+        "not_found": "跳过",
+        "click_pos": "目标中心",
+        "rel_x": 50,
+        "rel_y": 50,
+        "inset": 0,
+        "offset_x": 0,
+        "offset_y": 0,
+        "search_left_pct": 40,
+        "search_right_pct": 95,
+        "search_top_pct": 28,
+        "search_bottom_pct": 78,
+        "pick": "第一个",
+        "verify_text": "",
+        "verify_timeout_s": 1,
+        "verify_retries": 0,
+        "verify_fail": "继续走下一步"
+      },
+      "enabled": true,
+      "uid": "c_loot2",
+      "name": "点名字「於突鸟」捡掉落②",
+      "x": 1500,
+      "y": 460
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 300,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_s2",
+      "name": "等 300ms",
+      "x": 2940,
+      "y": 460
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_j3",
+      "name": "按 Space（第 1 下）",
+      "x": 3120,
+      "y": 460
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 180,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_g2",
+      "name": "等 180ms（双击间隔）",
+      "x": 3300,
+      "y": 460
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_j4",
+      "name": "按 Space（第 2 下·传送）",
+      "x": 3480,
+      "y": 460
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1600,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_a2",
+      "name": "等 1.6s 到下一波",
+      "x": 3660,
+      "y": 460
+    }
+  ],
+  "edges": [
+    {
+      "src": "start",
+      "port": "out",
+      "dst": "k_f1",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_f1",
+      "port": "out",
+      "dst": "d_k1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_k1",
+      "port": "out",
+      "dst": "c_loot1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_loot1",
+      "port": "out",
+      "dst": "d_s1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_s1",
+      "port": "out",
+      "dst": "k_j1",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_j1",
+      "port": "out",
+      "dst": "d_g1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_g1",
+      "port": "out",
+      "dst": "k_j2",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_j2",
+      "port": "out",
+      "dst": "d_a1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_a1",
+      "port": "out",
+      "dst": "k_f2",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_f2",
+      "port": "out",
+      "dst": "d_k2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_k2",
+      "port": "out",
+      "dst": "c_loot2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_loot2",
+      "port": "out",
+      "dst": "d_s2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_s2",
+      "port": "out",
+      "dst": "k_j3",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_j3",
+      "port": "out",
+      "dst": "d_g2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_g2",
+      "port": "out",
+      "dst": "k_j4",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_j4",
+      "port": "out",
+      "dst": "d_a2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_a2",
+      "port": "out",
+      "dst": "k_f1",
+      "dst_side": "left"
+    }
+  ]
+}
