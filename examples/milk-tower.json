@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 循环 v1",
+  "name": "燕云·刷奶塔 循环 v2",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
@@ -15,12 +15,12 @@
       "uid": "start",
       "name": "开始",
       "x": 40,
-      "y": 200
+      "y": 220
     },
     {
       "type": "note",
       "params": {
-        "text": "刷奶塔 v1（骨架，边跑边补）\n起始状态：站在塔边（洞里），人物面朝岩壁。\n① 连按两次 Space（二段跳）→ 传送到第一个怪物面前\n② 按 F 暗杀\n③ 回到 ① 继续\n\n场景判据用左上角任务行「白雀经阁」：它在就说明人还在据点里。"
+        "text": "刷奶塔 v2\n起始：站在塔边（洞里）面朝岩壁。\n① Space ×2（二段跳）→ 传送到怪物面前\n② F 暗杀\n③ 等 1s（掉落物浮出来）\n④ **点名字标签捡掉落**（不用 F：这里常有别的 F 提示抢焦点）\n⑤ 回 ①\n\n场景判据：左上角「白雀经阁」。"
       },
       "enabled": true,
       "uid": "note",
@@ -39,7 +39,7 @@
       "uid": "k_jump1",
       "name": "按 Space（一段跳）",
       "x": 220,
-      "y": 200
+      "y": 220
     },
     {
       "type": "delay",
@@ -52,7 +52,7 @@
       "uid": "d_jump1",
       "name": "等 0.25s",
       "x": 400,
-      "y": 200
+      "y": 220
     },
     {
       "type": "keyboard",
@@ -65,7 +65,7 @@
       "uid": "k_jump2",
       "name": "按 Space（二段跳·传送）",
       "x": 580,
-      "y": 200
+      "y": 220
     },
     {
       "type": "delay",
@@ -78,7 +78,7 @@
       "uid": "d_land",
       "name": "等落地/传送完成",
       "x": 760,
-      "y": 200
+      "y": 220
     },
     {
       "type": "keyboard",
@@ -91,20 +91,64 @@
       "uid": "k_kill",
       "name": "按 F（暗杀）",
       "x": 940,
-      "y": 200
+      "y": 220
     },
     {
       "type": "delay",
       "params": {
         "mode": "延时毫秒",
-        "ms": 1800,
+        "ms": 1000,
         "at": "09:00:00"
       },
       "enabled": true,
-      "uid": "d_after",
-      "name": "等暗杀动作走完",
+      "uid": "d_loot",
+      "name": "等 1s（掉落浮出）",
       "x": 1120,
-      "y": 200
+      "y": 220
+    },
+    {
+      "type": "ocr_click",
+      "params": {
+        "text": "F\\s*\\S+",
+        "match_mode": "正则",
+        "action": "click",
+        "timeout_s": 2,
+        "interval_ms": 250,
+        "not_found": "跳过",
+        "click_pos": "目标中心",
+        "rel_x": 50,
+        "rel_y": 50,
+        "inset": 0,
+        "offset_x": 0,
+        "offset_y": 0,
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100,
+        "pick": "第一个",
+        "verify_text": "",
+        "verify_timeout_s": 1,
+        "verify_retries": 0,
+        "verify_fail": "继续走下一步"
+      },
+      "enabled": true,
+      "uid": "c_loot",
+      "name": "点名字标签捡掉落（正则 F 名字）",
+      "x": 1300,
+      "y": 220
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 600,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_gap",
+      "name": "等 0.6s",
+      "x": 1480,
+      "y": 220
     },
     {
       "type": "condition",
@@ -124,8 +168,8 @@
       "enabled": true,
       "uid": "c_scene",
       "name": "还在据点里吗（有「白雀经阁」）",
-      "x": 1300,
-      "y": 200
+      "x": 1660,
+      "y": 220
     },
     {
       "type": "delay",
@@ -137,8 +181,8 @@
       "enabled": true,
       "uid": "d_wait",
       "name": "不在据点·空等 2s 再判",
-      "x": 1480,
-      "y": 320
+      "x": 1840,
+      "y": 340
     }
   ],
   "edges": [
@@ -175,11 +219,23 @@
     {
       "src": "k_kill",
       "port": "out",
-      "dst": "d_after",
+      "dst": "d_loot",
       "dst_side": "left"
     },
     {
-      "src": "d_after",
+      "src": "d_loot",
+      "port": "out",
+      "dst": "c_loot",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_loot",
+      "port": "out",
+      "dst": "d_gap",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_gap",
       "port": "out",
       "dst": "c_scene",
       "dst_side": "left"
