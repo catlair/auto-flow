@@ -1,0 +1,206 @@
+{
+  "version": 4,
+  "name": "燕云·刷奶塔 循环 v1",
+  "speed": 1,
+  "repeat": 1,
+  "max_rounds": 0,
+  "round_uids": [],
+  "round_end_uids": [],
+  "start": "start",
+  "nodes": [
+    {
+      "type": "start",
+      "params": {},
+      "enabled": true,
+      "uid": "start",
+      "name": "开始",
+      "x": 40,
+      "y": 200
+    },
+    {
+      "type": "note",
+      "params": {
+        "text": "刷奶塔 v1（骨架，边跑边补）\n起始状态：站在塔边（洞里），人物面朝岩壁。\n① 连按两次 Space（二段跳）→ 传送到第一个怪物面前\n② 按 F 暗杀\n③ 回到 ① 继续\n\n场景判据用左上角任务行「白雀经阁」：它在就说明人还在据点里。"
+      },
+      "enabled": true,
+      "uid": "note",
+      "name": "使用说明（不执行）",
+      "x": 40,
+      "y": 40
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_jump1",
+      "name": "按 Space（一段跳）",
+      "x": 220,
+      "y": 200
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 250,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_jump1",
+      "name": "等 0.25s",
+      "x": 400,
+      "y": 200
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_jump2",
+      "name": "按 Space（二段跳·传送）",
+      "x": 580,
+      "y": 200
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1200,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_land",
+      "name": "等落地/传送完成",
+      "x": 760,
+      "y": 200
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:3"
+      },
+      "enabled": true,
+      "uid": "k_kill",
+      "name": "按 F（暗杀）",
+      "x": 940,
+      "y": 200
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1800,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_after",
+      "name": "等暗杀动作走完",
+      "x": 1120,
+      "y": 200
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字存在",
+        "image_path": "",
+        "text": "白雀经阁",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 1,
+        "search_left_pct": 0,
+        "search_right_pct": 45,
+        "search_top_pct": 20,
+        "search_bottom_pct": 40
+      },
+      "enabled": true,
+      "uid": "c_scene",
+      "name": "还在据点里吗（有「白雀经阁」）",
+      "x": 1300,
+      "y": 200
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 2000,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_wait",
+      "name": "不在据点·空等 2s 再判",
+      "x": 1480,
+      "y": 320
+    }
+  ],
+  "edges": [
+    {
+      "src": "start",
+      "port": "out",
+      "dst": "k_jump1",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_jump1",
+      "port": "out",
+      "dst": "d_jump1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_jump1",
+      "port": "out",
+      "dst": "k_jump2",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_jump2",
+      "port": "out",
+      "dst": "d_land",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_land",
+      "port": "out",
+      "dst": "k_kill",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_kill",
+      "port": "out",
+      "dst": "d_after",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_after",
+      "port": "out",
+      "dst": "c_scene",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_scene",
+      "port": "true",
+      "dst": "k_jump1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_scene",
+      "port": "false",
+      "dst": "d_wait",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_wait",
+      "port": "out",
+      "dst": "c_scene",
+      "dst_side": "left"
+    }
+  ]
+}
