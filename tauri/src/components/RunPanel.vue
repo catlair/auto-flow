@@ -8,6 +8,8 @@ const store = useAppStore();
 const speed = ref(store.workflow.speed);
 const repeat = ref(store.workflow.repeat);
 const maxRounds = ref(store.workflow.max_rounds ?? 0);
+// 轮间间隔用秒显示、毫秒存：用户按秒想，而毫秒是唯一不会浮点误差的单位
+const gapSec = ref(Math.round((store.workflow.repeat_gap_ms ?? 0) / 100) / 10);
 // 还没收到第一条 run.round 时，总数取工作流上的上限——这样开局就是「0/5」，
 // 而不是空白或者上一次跑剩的数字
 const roundTotal = computed(() => store.runRound.total || (store.workflow.max_rounds ?? 0));
@@ -18,6 +20,7 @@ watch(
     speed.value = w.speed;
     repeat.value = w.repeat;
     maxRounds.value = w.max_rounds ?? 0;
+    gapSec.value = Math.round((w.repeat_gap_ms ?? 0) / 100) / 10;
   }
 );
 
@@ -25,6 +28,12 @@ async function onSpeed(v: number) {
   speed.value = v;
   await store.updateWorkflow({ speed: v });
 }
+async function onGap(v: any) {
+  const sec = Math.max(0, Number(v) || 0);
+  gapSec.value = sec;
+  await store.updateWorkflow({ repeat_gap_ms: Math.round(sec * 1000) });
+}
+
 async function onMaxRounds(v: any) {
   const n = Math.max(0, Math.floor(Number(v) || 0));
   maxRounds.value = n;
@@ -79,6 +88,18 @@ watch(
     <div class="af-field">
       <label class="af-label">循环次数</label>
       <t-input-number :value="repeat" :step="1" :min="1" @change="onRepeat" size="small" theme="column" />
+    </div>
+    <div class="af-field">
+      <label class="af-label">每轮间隔（秒，0=立刻开始）</label>
+      <t-input-number
+        :value="gapSec"
+        :step="0.5"
+        :min="0"
+        @change="onGap"
+        size="small"
+        theme="column"
+        title="一轮跑完后停顿多久再开始下一轮。录制的动作序列常常需要一点缓冲，否则连着触发会像「按了没反应」"
+      />
     </div>
     <div class="af-field">
       <label class="af-label">跑 N 轮后停（0=一直跑）</label>

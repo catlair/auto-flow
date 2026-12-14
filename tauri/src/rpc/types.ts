@@ -74,6 +74,8 @@ export interface Workflow {
   name: string;
   speed: number;
   repeat: number;
+  /** 每轮之间的停顿（毫秒）；0 = 立刻开始下一轮 */
+  repeat_gap_ms?: number;
   /** 跑满多少轮就停；0 = 不限 */
   max_rounds?: number;
   /** 哪些节点每次执行算一轮（空 = 不计数） */

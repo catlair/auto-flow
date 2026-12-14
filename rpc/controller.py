@@ -300,6 +300,11 @@ class AppController:
                     self.workflow.repeat = max(int(patch["repeat"]), 1)
                 except (TypeError, ValueError):
                     raise ControllerError(-32602, "repeat 须为整数")
+            if "repeat_gap_ms" in patch:
+                try:
+                    self.workflow.repeat_gap_ms = max(int(patch["repeat_gap_ms"]), 0)
+                except (TypeError, ValueError):
+                    raise ControllerError(-32602, "repeat_gap_ms 须为整数")
             if "max_rounds" in patch:
                 try:
                     self.workflow.max_rounds = max(int(patch["max_rounds"]), 0)

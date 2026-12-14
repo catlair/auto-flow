@@ -205,6 +205,10 @@ class Workflow:
     name: str = "未命名工作流"
     speed: float = 1.0              # 全局速度倍率，>1 加速
     repeat: int = 1                 # 整体循环次数
+    # 每轮之间的停顿（毫秒）。0 = 一轮接一轮立刻开始。
+    # 为什么需要：录制的动作序列往往以"最后一个动作"收尾，而下一轮的第一个动作
+    # 需要等界面稳定；不留间隔会连着触发，看起来像"按了没反应"或动作互相打断。
+    repeat_gap_ms: int = 0
     # 「跑满 N 轮就停」：0 = 不限。
     # 为什么不能用 repeat 表达：这类挂机流程本身就是**图里有环**（抢完一单回到开头再抢），
     # repeat 是「整张图跑几遍」，而用户要的是「这一圈循环跑几次」，两者不是一回事。
@@ -234,6 +238,7 @@ class Workflow:
             "name": self.name,
             "speed": self.speed,
             "repeat": self.repeat,
+            "repeat_gap_ms": self.repeat_gap_ms,
             "max_rounds": self.max_rounds,
             "round_uids": list(self.round_uids),
             "round_end_uids": list(self.round_end_uids),
@@ -255,6 +260,7 @@ class Workflow:
             name=data.get("name", "未命名工作流"),
             speed=float(data.get("speed", 1.0)),
             repeat=int(data.get("repeat", 1)),
+            repeat_gap_ms=int(data.get("repeat_gap_ms", 0) or 0),
             max_rounds=int(data.get("max_rounds", 0) or 0),
             round_uid=str(data.get("round_uid") or ""),
         )

@@ -117,10 +117,15 @@ class Executor:
         self.running = True
         try:
             repeat = max(wf.repeat, 1)
-            for _ in range(repeat):
+            gap = max(int(getattr(wf, "repeat_gap_ms", 0) or 0), 0) / 1000.0
+            for i in range(repeat):
                 if self._stop.is_set():
                     break
                 self._walk(wf, base_x, base_y, on_node, on_progress, on_error, on_round)
+                # 轮间停顿：用 Event.wait 而不是 sleep，停止按钮能立刻生效。
+                if gap > 0 and i < repeat - 1 and not self._stop.is_set():
+                    logger.info("第 %d 轮结束，等 %.1fs 再开始下一轮", i + 1, gap)
+                    self._stop.wait(gap)
         finally:
             self.running = False
             if on_done:

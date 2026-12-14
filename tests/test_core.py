@@ -2878,3 +2878,18 @@ def test_step_limit_is_a_last_resort():
     from core.executor import Executor
 
     assert Executor.MAX_STEPS >= 500_000
+
+
+def test_repeat_gap_between_rounds(monkeypatch):
+    """repeat_gap_ms：每轮之间要停一下，但最后一轮之后不停。"""
+    import time as _t
+    from core.events import Workflow as W
+    ex = Executor()
+    ex.player.glide_now = lambda t: None
+    wf = _graph(("delay", {"ms": 1}), edges=[], repeat=3)
+    wf.repeat_gap_ms = 120
+    t0 = _t.monotonic()
+    ex.run_workflow(wf)
+    spent = _t.monotonic() - t0
+    # 3 轮之间只有 2 个间隔
+    assert spent >= 0.24, spent
