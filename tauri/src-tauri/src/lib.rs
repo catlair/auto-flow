@@ -436,8 +436,9 @@ fn ensure_log_window(app: &tauri::AppHandle) -> Result<tauri::WebviewWindow, Str
     }
     let win = WebviewWindowBuilder::new(app, LOGWIN, WebviewUrl::App("log.html".into()))
         .title("运行日志")
-        .inner_size(420.0, 260.0)
-        .min_inner_size(240.0, 120.0)
+        // 窄而高：日志是一行一条，宽了纯浪费屏幕，高了才看得见"刚才走了哪几步"。
+        .inner_size(300.0, 560.0)
+        .min_inner_size(220.0, 240.0)
         .decorations(false)
         .resizable(true)
         .always_on_top(true)
