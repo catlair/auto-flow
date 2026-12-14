@@ -470,3 +470,27 @@ def test_branch_case_search_region(monkeypatch):
     assert seen[0] == ("a", 0, 30, 20, 36), seen[0]
     # 没填范围的第二路退回全屏
     assert seen[1] == ("hit", 0, 100, 0, 100), seen[1]
+
+
+def test_find_texts_empty_target_keeps_text(monkeypatch):
+    """find_texts("") 必须原样返回文字，不能被 _split_merged 切成空串。
+
+    Python 里 "abc".count("") == 4，所以「按出现次数等分」这条在 target 为空时
+    会把每个命中切成 N 段、文本写成空串。而「文字匹配(正则)」就是靠
+    find_texts("") 拿整屏文字再筛的——那一步全废，正则永远不命中。
+    """
+    from core import ocr
+    from core.ocr import TextHit
+
+    hit = TextHit(text="剿灭白雀经阁据点内突袭 0/10", x=100, y=200,
+                  confidence=0.9, w=300, h=16)
+    monkeypatch.setattr(ocr, "recognize_texts", lambda cap, languages=None: [hit])
+    monkeypatch.setattr(ocr, "drop_own_window_hits", lambda hits: hits)
+    monkeypatch.setattr(ocr, "grab_region_bgr", lambda region=None: type("C", (), {"image": None})())
+
+    got = ocr.find_texts("")
+    assert len(got) == 1, got
+    assert got[0].text == "剿灭白雀经阁据点内突袭 0/10"
+    # 正则模式下应当能命中
+    import re
+    assert re.search(r"0\s*/\s*10", got[0].text)

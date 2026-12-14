@@ -76,6 +76,12 @@ def _split_merged(hit: TextHit, target: str) -> list[TextHit]:
     按出现次数把框横向等分，每个等分段的中心就是一个命中的位置。等分只在
     「同一行、等宽排列」时成立，而这正是卡片/格子列表的排法。
     """
+    # target 为空时必须直接返回：Python 里 "abc".count("") == 4（长度+1），
+    # 会把每个命中切成 N 段、文本全写成空串——而「文字匹配(正则)」正是用
+    # find_texts("") 取整屏文字再筛的，于是它永远匹配不上任何东西。
+    # 2026-12-14 刷奶塔卡在「认不出计数」，日志里 22 段文字全是空串，就是这条。
+    if not target:
+        return [hit]
     n = hit.text.count(target)
     if n <= 1 or hit.w <= 0:
         return [hit]
@@ -213,7 +219,7 @@ def find_texts(target: str, region: tuple | None = None,
     for h in drop_own_window_hits(recognize_texts(cap, languages)):
         if target not in h.text:
             continue
-        parts = _split_merged(h, target)
+        parts = _split_merged(h, target) if target else [h]
         if len(parts) > 1:
             logger.info("「%s」在一个框里出现 %d 次，按等分拆开：%s → %s",
                         target, len(parts), (h.x, h.w), [(p.x, p.w) for p in parts])
