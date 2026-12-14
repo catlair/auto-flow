@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 循环 v15",
+  "name": "燕云·刷奶塔 循环 v16",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
@@ -22,7 +22,7 @@
     {
       "type": "note",
       "params": {
-        "text": "刷奶塔 v8 —— 按左上角计数分派，不再按时间线硬走\n\n左上角「剿灭白雀经阁据点内突袭 X/10」的 X 只会是 0 / 1 / 2：\n  0 = 这一波刚开始（两只都没杀）→ 杀第一只\n  1 = 第一只已杀            → 捡掉落 → 跳 → 杀第二只\n  2 = 两只都杀完            → 捡掉落 → Space 拉怪飞上天 → **等计数消失** → 再等 500ms → 判一次计数（真没了才按 1 千斤坠）\n\n每一步做完都回到「看计数」重新分派，所以某一步没成功时会自动重试，\n而不是照着时间线一路走错（这正是 v4 摔死的原因）。\n\n关键：数字键必须用虚拟键码 vk:18（字符 \"1\" 游戏不认）；\n捡掉落点名字「於突鸟」，不按 F（F 是交互，地上有别人放的东西会被抢）。\n\n【计数正则】`於突\\s*0` / `於突\\s*1` / `於突\\s*2` —— 只认「於突」后面那个数字。\nOCR 实测把 `1/10` 读成 `17`（斜杠和 /10 都糊了），所以别依赖 X/10 这种写法。\n日志没命中时会把区域内的文字全打出来，照那个改。\n\n【F 兜底】等两次（约 2s）还看不到「F」提示，就照按一次——宁可按空，\n也不能一直等（2026-12-14 真机：屏幕上压根没有 F，脚本死等）。\n按空不会乱：计数不变 → 分派器回到「计数 0」再按一次。"
+        "text": "刷奶塔 v8 —— 按左上角计数分派，不再按时间线硬走\n\n左上角「剿灭白雀经阁据点内突袭 X/10」的 X 只会是 0 / 1 / 2：\n  0 = 这一波刚开始（两只都没杀）→ 杀第一只\n  1 = 第一只已杀            → 捡掉落 → 跳 → 杀第二只\n  2 = 两只都杀完            → 捡掉落 → Space 拉怪飞上天 → **等计数消失** → 再等 500ms → 判一次计数（真没了才按 1 千斤坠）\n\n每一步做完都回到「看计数」重新分派，所以某一步没成功时会自动重试，\n而不是照着时间线一路走错（这正是 v4 摔死的原因）。\n\n关键：数字键必须用虚拟键码 vk:18（字符 \"1\" 游戏不认）；\n捡掉落点名字「於突鸟」，不按 F（F 是交互，地上有别人放的东西会被抢）。\n\n【计数正则】`於突\\s*0` / `於突\\s*1` / `於突\\s*2` —— 只认「於突」后面那个数字。\nOCR 实测把 `1/10` 读成 `17`（斜杠和 /10 都糊了），所以别依赖 X/10 这种写法。\n日志没命中时会把区域内的文字全打出来，照那个改。\n\n【F 兜底】等两次（约 2s）还看不到「F」提示，就照按一次——宁可按空，\n也不能一直等（2026-12-14 真机：屏幕上压根没有 F，脚本死等）。\n按空不会乱：计数不变 → 分派器回到「计数 0」再按一次。\n\n【范围】F 提示与「於突鸟」名字都改成**全屏**找：它们会跟着目标跑到屏幕边缘\n（实测 F 出现在最左侧 6.7%，而范围原来从 15% 起 → 永远看不到）。\n^F$ 与「於突鸟」都是精确串，全屏不会误命中右侧的 F5/F6/F8。"
       },
       "enabled": true,
       "uid": "note",
@@ -84,10 +84,10 @@
         "label": "",
         "confidence": 0.8,
         "timeout_s": 1,
-        "search_left_pct": 15,
-        "search_right_pct": 97,
-        "search_top_pct": 25,
-        "search_bottom_pct": 85
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100
       },
       "enabled": true,
       "uid": "c_f0",
@@ -170,10 +170,10 @@
         "inset": 0,
         "offset_x": 0,
         "offset_y": 0,
-        "search_left_pct": 40,
-        "search_right_pct": 95,
-        "search_top_pct": 28,
-        "search_bottom_pct": 78,
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100,
         "pick": "第一个",
         "verify_text": "",
         "verify_timeout_s": 1,
@@ -235,10 +235,10 @@
         "label": "",
         "confidence": 0.8,
         "timeout_s": 1,
-        "search_left_pct": 15,
-        "search_right_pct": 97,
-        "search_top_pct": 25,
-        "search_bottom_pct": 85
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100
       },
       "enabled": true,
       "uid": "c_f1",
@@ -321,10 +321,10 @@
         "inset": 0,
         "offset_x": 0,
         "offset_y": 0,
-        "search_left_pct": 40,
-        "search_right_pct": 95,
-        "search_top_pct": 28,
-        "search_bottom_pct": 78,
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100,
         "pick": "第一个",
         "verify_text": "",
         "verify_timeout_s": 1,
@@ -417,10 +417,10 @@
         "label": "",
         "confidence": 0.8,
         "timeout_s": 2.5,
-        "search_left_pct": 40,
-        "search_right_pct": 95,
-        "search_top_pct": 28,
-        "search_bottom_pct": 78
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100
       },
       "enabled": true,
       "uid": "c_can1",
@@ -451,10 +451,10 @@
         "label": "",
         "confidence": 0.8,
         "timeout_s": 2.5,
-        "search_left_pct": 40,
-        "search_right_pct": 95,
-        "search_top_pct": 28,
-        "search_bottom_pct": 78
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100
       },
       "enabled": true,
       "uid": "c_can1b",
@@ -472,10 +472,10 @@
         "label": "",
         "confidence": 0.8,
         "timeout_s": 2.5,
-        "search_left_pct": 40,
-        "search_right_pct": 95,
-        "search_top_pct": 28,
-        "search_bottom_pct": 78
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100
       },
       "enabled": true,
       "uid": "c_can2",
@@ -506,10 +506,10 @@
         "label": "",
         "confidence": 0.8,
         "timeout_s": 2.5,
-        "search_left_pct": 40,
-        "search_right_pct": 95,
-        "search_top_pct": 28,
-        "search_bottom_pct": 78
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100
       },
       "enabled": true,
       "uid": "c_can2b",
@@ -608,10 +608,10 @@
         "label": "",
         "confidence": 0.8,
         "timeout_s": 1,
-        "search_left_pct": 15,
-        "search_right_pct": 97,
-        "search_top_pct": 25,
-        "search_bottom_pct": 85
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100
       },
       "enabled": true,
       "uid": "c_f0b",
@@ -642,10 +642,10 @@
         "label": "",
         "confidence": 0.8,
         "timeout_s": 1,
-        "search_left_pct": 15,
-        "search_right_pct": 97,
-        "search_top_pct": 25,
-        "search_bottom_pct": 85
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100
       },
       "enabled": true,
       "uid": "c_f1b",
