@@ -9,10 +9,14 @@ use std::thread;
 use std::time::Duration;
 
 use tauri::menu::{Menu, MenuItem};
-use tauri::{Emitter, Manager, WindowEvent};
+use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 /// 托盘图标的 id。只在两处用到，但两处都必须一致，所以提成常量。
 const TRAY_ID: &str = "af-tray";
+/// 置顶日志窗的 label。前端 `af_logwin_*` 命令、capabilities 的 `windows`、
+/// 以及 `get_webview_window` 都按这个字符串找窗口，三处必须一致。
+const LOGWIN: &str = "logwin";
+
 /// 托盘菜单项 id。前端**不认识**它们（只认 `tray_action` 事件），
 /// 但 Rust 侧要用它区分点了哪一项。
 const MENU_SHOW: &str = "af_show";
@@ -40,6 +44,10 @@ struct SidecarState {
     /// 末次上下线状态 (up, detail)。Tauri 事件不缓存、不重放：sidecar 若在前端注册
     /// 监听前就已启动失败，那个 rpc_down 会永久丢失，故留一份状态供前端主动查询。
     last_status: Mutex<(bool, String)>,
+    /// 当前是否处于「运行期鼠标穿透」。留这一份是为了**新窗口能继承**：
+    /// 「先按 F10 跑起来、再想起来开日志窗」是常见路径，那一刻主窗早已穿透，
+    /// 而新建的日志窗若默认不穿透，回放的点击就全落在它身上。
+    click_through: Mutex<bool>,
 }
 
 /// 日志用的帧预览：长帧（如 nodes.definitions 的 8KB JSON）只留前 max 个字符，
@@ -260,7 +268,15 @@ fn set_click_through(app: tauri::AppHandle, enabled: bool) -> Result<(), String>
         .ok_or_else(|| "main window not found".to_string())?;
     window
         .set_ignore_cursor_events(enabled)
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    // 置顶日志窗必须**一起**穿透：它常年浮在所有窗口之上，回放出来的点击会先落在
+    // 它身上——目标应用一次都点不到，而画面上看起来"正在点"。还没建过就跳过。
+    if let Some(log) = app.get_webview_window(LOGWIN) {
+        let _ = log.set_ignore_cursor_events(enabled);
+    }
+    let state = app.state::<Arc<SidecarState>>();
+    *state.click_through.lock().unwrap() = enabled;
+    Ok(())
 }
 
 /// 查询末次上下线状态，返回 `[up, detail]`。
@@ -404,6 +420,104 @@ fn af_hide_window(app: tauri::AppHandle) -> Result<(), String> {
     w.hide().map_err(|e| e.to_string())
 }
 
+/// 建（或取回）置顶日志窗。**懒创建**：只有用户点了「日志窗」才建。
+///
+/// 几处必须这么设的地方：
+/// * `always_on_top` —— 它的用途就是「主窗收进托盘、或被目标应用盖住时还能看」；
+/// * `decorations(false)` —— 标题栏要白占几十像素，而它只是个仪表盘。拖动改由前端的
+///   `data-tauri-drag-region` 承担（对应 capabilities 的 `core:window:allow-start-dragging`）；
+/// * `visible(false)` —— 建完先藏着，等前端把历史日志补齐再显示，否则会闪一下空白；
+/// * `set_content_protected(true)` —— **关键**：它常年浮在所有窗口之上，一旦被截进屏幕
+///   截图，图像匹配 / OCR / YOLO 就会把日志窗自己当成目标，或者被它挡住要找的东西。
+///   macOS 侧对应 `sharingType = none`，`mss` 走的 `CGWindowListCreateImage` 会跳过它。
+fn ensure_log_window(app: &tauri::AppHandle) -> Result<tauri::WebviewWindow, String> {
+    if let Some(w) = app.get_webview_window(LOGWIN) {
+        return Ok(w);
+    }
+    let win = WebviewWindowBuilder::new(app, LOGWIN, WebviewUrl::App("log.html".into()))
+        .title("运行日志")
+        .inner_size(420.0, 260.0)
+        .min_inner_size(240.0, 120.0)
+        .decorations(false)
+        .resizable(true)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .visible(false)
+        .build()
+        .map_err(|e| format!("日志窗创建失败：{e}"))?;
+    // 位置：贴主窗所在那块屏的右下角，留 24pt 边。用户之后随便拖，这里只保证
+    // 「第一次出现的地方是能用的」——落在屏幕正中会正好压住要找的目标。
+    let scale = win.scale_factor().unwrap_or(1.0);
+    if let Ok(size) = win.outer_size() {
+        let mon = app
+            .get_webview_window("main")
+            .and_then(|m| m.current_monitor().ok().flatten())
+            .or_else(|| win.current_monitor().ok().flatten());
+        if let Some(mon) = mon {
+            let area = mon.size();
+            let origin = mon.position();
+            let margin = (24.0 * scale) as i32;
+            let x = origin.x + area.width as i32 - size.width as i32 - margin;
+            let y = origin.y + area.height as i32 - size.height as i32 - margin;
+            let _ = win.set_position(tauri::PhysicalPosition::new(x, y));
+        }
+    }
+    let _ = win.set_content_protected(true);
+    // 继承**当前**的穿透态（见 SidecarState::click_through 的注释）。
+    let ignore = app
+        .try_state::<Arc<SidecarState>>()
+        .map(|st| *st.click_through.lock().unwrap())
+        .unwrap_or(false);
+    let _ = win.set_ignore_cursor_events(ignore);
+    log_line(&format!(
+        "日志窗已创建（置顶 / 无边框 / 不进截图 / 穿透={ignore}）"
+    ));
+    Ok(win)
+}
+
+/// 把日志窗的开关状态广播给前端（主窗按钮据此显示「日志窗」还是「关日志窗」）。
+///
+/// 为什么由 Rust 广播而不是前端自己记：显示/隐藏有三个入口（主窗按钮、日志窗自己的
+/// ×、系统 ⌘W），前端只知道第一个。不广播就会出现「按钮说已打开、窗口其实已经没了」。
+fn set_logwin_visible(app: &tauri::AppHandle, visible: bool) {
+    let _ = app.emit("af_logwin_visible", visible);
+}
+
+/// 主窗按钮：开/关置顶日志窗，返回操作后的可见状态。
+#[tauri::command]
+fn af_logwin_toggle(app: tauri::AppHandle) -> Result<bool, String> {
+    let win = ensure_log_window(&app)?;
+    let visible = win.is_visible().unwrap_or(false);
+    if visible {
+        win.hide().map_err(|e| e.to_string())?;
+    } else {
+        // 只 show、**不** set_focus：抢焦点会把键盘从正在被自动化的应用手里拿走，
+        // 而日志窗在运行期间本来就不接收点击（穿透）。
+        win.show().map_err(|e| e.to_string())?;
+    }
+    log_line(&format!("日志窗：{}", if visible { "隐藏" } else { "显示" }));
+    set_logwin_visible(&app, !visible);
+    Ok(!visible)
+}
+
+/// 日志窗自己的「×」：只隐藏、不销毁——窗口留着，下次显示时历史还在。
+#[tauri::command]
+fn af_logwin_hide(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(win) = app.get_webview_window(LOGWIN) {
+        win.hide().map_err(|e| e.to_string())?;
+    }
+    set_logwin_visible(&app, false);
+    Ok(())
+}
+
+/// 主窗启动时查一次（Tauri 事件不缓存：按钮状态不能只靠事件同步）。
+#[tauri::command]
+fn af_logwin_is_visible(app: tauri::AppHandle) -> bool {
+    app.get_webview_window(LOGWIN)
+        .and_then(|w| w.is_visible().ok())
+        .unwrap_or(false)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
@@ -416,6 +530,7 @@ pub fn run() {
                 stdin: Mutex::new(None),
                 stderr_tail: Mutex::new(Vec::new()),
                 last_status: Mutex::new((false, String::new())),
+                click_through: Mutex::new(false),
             });
             app.manage(state.clone());
             // 托盘失败不阻断启动：它只是"收起来"的入口，sidecar/画布才是主体。
@@ -432,6 +547,11 @@ pub fn run() {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = window.hide();
+                // 日志窗没有标题栏（decorations=false），⌘W 或系统关闭仍可能落到这里；
+                // 主窗按钮的状态要跟着变，否则会出现「按钮说日志窗开着、其实已经没了」。
+                if window.label() == LOGWIN {
+                    set_logwin_visible(window.app_handle(), false);
+                }
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -440,7 +560,10 @@ pub fn run() {
             set_click_through,
             window_bounds,
             af_tray_state,
-            af_hide_window
+            af_hide_window,
+            af_logwin_toggle,
+            af_logwin_hide,
+            af_logwin_is_visible
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

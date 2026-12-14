@@ -43,10 +43,15 @@ const flowPorts = loadModule("../src/flow/ports.ts");
 const flowCycle = loadModule("../src/flow/cycle.ts");
 // 真实的工作流库纯逻辑模块（无依赖；store 用它的 normalizeMetas / wfExportName）
 const flowWorkflow = loadModule("../src/flow/workflow.ts");
+// 置顶日志窗的共享纯逻辑（无依赖，可直接求值）：store 用它把通知转成日志行，
+// 测试必须用**同一份**实现，否则「日志窗显示的和界面对不上」这类问题测不出来。
+const logFormat = loadModule("../src/logwin/format.ts");
 const { createPinia } = require("pinia");
 
 function setup(request, dialog = {}) {
   const calls = [];
+  /** 主窗 emit 出去的事件（置顶日志窗那条通道）。 */
+  const emitted = [];
   const notifyHandlers = new Set();
   const statusHandlers = new Set();
   const invokes = [];
@@ -102,13 +107,18 @@ function setup(request, dialog = {}) {
     if (name === "@/flow/ports") return flowPorts;
     if (name === "@/flow/cycle") return flowCycle;
     if (name === "@/flow/workflow") return flowWorkflow;
+    if (name === "@/logwin/format") return logFormat;
     // `invoke` 记下来：窗口/托盘类命令没有 RPC 帧可看，只能这样断言"到底发了什么"。
     // 真跑 Node 时它本来就会抛（window 未定义），所以替身不影响其它用例的语义。
     if (name === "@tauri-apps/api/core") {
       return { invoke: (cmd, args) => { invokes.push({ cmd, args }); return Promise.resolve(); } };
     }
     if (name === "@tauri-apps/api/event") {
-      return { listen: async (ev, h) => { listeners.push({ ev, h }); return () => {}; } };
+      return {
+        listen: async (ev, h) => { listeners.push({ ev, h }); return () => {}; },
+        // 主窗 → 置顶日志窗走 emit。收下来才能断言「跑到某一步时日志窗到底收到了什么」。
+        emit: (ev, payload) => { emitted.push({ ev, payload }); return Promise.resolve(); },
+      };
     }
     if (name === "@tauri-apps/plugin-dialog") {
       // 默认**禁止**打开系统对话框：真弹出来会挂住测试。需要走导入/导出的用例
@@ -128,8 +138,12 @@ function setup(request, dialog = {}) {
     calls,
     invokes,
     listeners,
+    emitted,
     emitStatus: (up, detail = "") => statusHandlers.forEach((h) => h(up, detail)),
-    emitTauri: (ev, payload) => listeners.filter((l) => l.ev === ev).forEach((l) => l.h(payload)),
+    // 传**真实形状** `{ payload }`：store 里的处理函数按 Tauri 的 `Event<T>` 写
+    // （`e.payload`），传裸值会让「处理器读 e.payload」这条线永远测不到。
+    emitTauri: (ev, payload) =>
+      listeners.filter((l) => l.ev === ev).forEach((l) => l.h({ event: ev, payload })),
     methods: () => calls.map((c) => c.method),
   };
 }
@@ -1264,3 +1278,75 @@ test("dirty 只在后端给了布尔值时才覆盖", () => {
   assert.equal(store.workflowDirty, false);
 });
 
+// --------------------------------------------------------------------------- #
+// 置顶日志窗（F-UI-21）：主窗是唯一生产者
+// --------------------------------------------------------------------------- #
+const logEvents = (emitted) => emitted.filter((e) => e.ev === "af_log").map((e) => e.payload);
+
+test("运行到某一步会推一行日志给置顶日志窗", () => {
+  const { store, emitted } = setup();
+  notify(store, "run.node", { index: 0, type: "delay", name: "等两秒", detail: "2.0s" });
+  const lines = logEvents(emitted);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].kind, "run.node");
+  assert.match(lines[0].text, /等两秒/);
+  assert.match(lines[0].text, /2\.0s/);
+  assert.equal(lines[0].level, "info");
+});
+
+test("运行出错同时进日志窗与横幅（两个地方都要能看到）", () => {
+  const { store, emitted } = setup();
+  notify(store, "run.error", { index: 2, type: "ocr_click", message: "找不到文字" });
+  assert.equal(store.running, false);
+  assert.match(store.banner, /找不到文字/);
+  const lines = logEvents(emitted);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].level, "error");
+  assert.match(lines[0].text, /找不到文字/);
+});
+
+test("进度不进日志列表（每步一条会把节点日志冲掉）", () => {
+  const { store, emitted } = setup();
+  notify(store, "run.progress", { done: 3, total: 10 });
+  const lines = logEvents(emitted);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].kind, "progress");
+  assert.equal(lines[0].text, "3/10");
+});
+
+test("不关心的通知不推日志（日志窗不是 rpc 帧转储）", () => {
+  const { store, emitted } = setup();
+  notify(store, "record.event", { events: [] });
+  notify(store, "permission.changed", { accessibility: true });
+  assert.deepEqual(logEvents(emitted), []);
+});
+
+test("断连也进日志窗：主窗收进托盘时那是唯一的现场", async () => {
+  const { store, emitted, emitStatus } = setup();
+  await store.init();
+  emitStatus(false, "sidecar 崩溃：boom");
+  const lines = logEvents(emitted);
+  assert.ok(lines.some((l) => l.level === "error" && /后端断开/.test(l.text)));
+});
+
+test("日志窗挂载后来要历史，主窗把缓冲补给它", async () => {
+  const { store, emitted, emitTauri } = setup();
+  await store.init();
+  notify(store, "run.node", { index: 0, type: "delay", name: "第一步" });
+  emitTauri("af_log_hello", undefined);
+  const backlog = emitted.filter((e) => e.ev === "af_log_backlog");
+  assert.equal(backlog.length, 1);
+  assert.ok(Array.isArray(backlog[0].payload));
+  assert.ok(backlog[0].payload.some((l) => /第一步/.test(l.text)));
+});
+
+test("日志窗的开关状态跟着 Rust 广播走（三个入口只有一个在前端）", async () => {
+  const { store, emitTauri } = setup();
+  await store.init();
+  assert.equal(store.logWinVisible, false);
+  emitTauri("af_logwin_visible", true);
+  assert.equal(store.logWinVisible, true);
+  // 日志窗自己的「×」/ ⌘W 走的是 Rust 广播，前端不主动改这个状态
+  emitTauri("af_logwin_visible", false);
+  assert.equal(store.logWinVisible, false);
+});

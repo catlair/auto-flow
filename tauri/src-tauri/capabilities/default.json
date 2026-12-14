@@ -1,11 +1,12 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "com.catlair.autoflow",
-  "description": "Auto Flow 默认能力：前端订阅后端 rpc_event、调用自定义命令与文件对话框。",
-  "windows": ["main"],
+  "description": "Auto Flow 默认能力：前端订阅后端 rpc_event、调用自定义命令与文件对话框。主窗与置顶日志窗共用一套（两个窗口都是我们自己的前端）。",
+  "windows": ["main", "logwin"],
   "permissions": [
     "core:default",
     "core:event:default",
+    "core:window:allow-start-dragging",
     "dialog:default",
     "dialog:allow-open",
     "dialog:allow-save"
