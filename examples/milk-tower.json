@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 循环 v13",
+  "name": "燕云·刷奶塔 循环 v14",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
@@ -550,15 +550,56 @@
       "name": "再等 500ms",
       "x": 1180,
       "y": 980
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字存在",
+        "image_path": "",
+        "text": "地势险峻",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 0,
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 40,
+        "search_bottom_pct": 100
+      },
+      "enabled": true,
+      "uid": "c_dead",
+      "name": "重伤了吗？（死亡界面）",
+      "x": 220,
+      "y": 120
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:3"
+      },
+      "enabled": true,
+      "uid": "k_heal",
+      "name": "按 F（疗伤·复活）",
+      "x": 400,
+      "y": 60
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 5000,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_heal",
+      "name": "等 5s 复活",
+      "x": 580,
+      "y": 60
     }
   ],
   "edges": [
-    {
-      "src": "start",
-      "port": "out",
-      "dst": "c_cnt",
-      "dst_side": "left"
-    },
     {
       "src": "c_cnt",
       "port": "case:1",
@@ -809,6 +850,36 @@
       "src": "d_air500",
       "port": "out",
       "dst": "c_air",
+      "dst_side": "left"
+    },
+    {
+      "src": "start",
+      "port": "out",
+      "dst": "c_dead",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_dead",
+      "port": "false",
+      "dst": "c_cnt",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_dead",
+      "port": "true",
+      "dst": "k_heal",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_heal",
+      "port": "out",
+      "dst": "d_heal",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_heal",
+      "port": "out",
+      "dst": "c_dead",
       "dst_side": "left"
     }
   ]

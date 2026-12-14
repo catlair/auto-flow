@@ -494,3 +494,32 @@ def test_find_texts_empty_target_keeps_text(monkeypatch):
     # 正则模式下应当能命中
     import re
     assert re.search(r"0\s*/\s*10", got[0].text)
+
+
+def test_condition_regex_passes_text(monkeypatch):
+    """条件节点用「文字匹配」时，必须把 text 里的正则传给检测函数。
+
+    原来 value_for() 只处理「文字存在」，文字匹配掉进最后的 image_path 分支拿到空串；
+    而空正则匹配任何文字 —— 于是所有文字匹配条件恒为真（F 提示判断、掉落判断、
+    空中判断全成摆设，2026-12-14 刷奶塔因此摔死）。
+    """
+    from tasks import builtin
+
+    seen = {}
+
+    def fake(kind, value="", **kw):
+        seen["kind"] = kind
+        seen["value"] = value
+        return False
+
+    monkeypatch.setattr(builtin, "_detect", fake)
+    task = builtin.ConditionTask()
+    ports = []
+    ctx = type("C", (), {
+        "params": {"check": "文字匹配", "text": "^F$", "timeout_s": 0},
+        "player": type("P", (), {"stopping": False})(),
+        "set_port": lambda self, port: ports.append(port),
+    })()
+    task.run(ctx)
+    assert seen["value"] == "^F$", seen
+    assert ports == ["false"]

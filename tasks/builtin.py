@@ -1031,7 +1031,11 @@ class ConditionTask(BaseTask):
         deadline = _time.monotonic() + float(p.get("timeout_s", 0.0))
 
         def value_for() -> str:
-            if method == "文字存在":
+            # 「文字匹配(正则)」也必须取 text —— 原来它掉进最后的 image_path 分支，
+            # 拿到空字符串；而**空正则匹配任何文字**，于是所有文字匹配条件恒为真。
+            # 2026-12-14 真机：刷奶塔的「飞起来了吗」永远成立（匹配到了窗口标题
+            # 「燕云十六声」），于是从不按千斤坠，人摔死；F 提示判断、掉落判断同样形同虚设。
+            if method in ("文字存在", "文字匹配"):
                 return str(p.get("text", ""))
             if method == "目标存在(YOLO)":
                 return str(p.get("label", ""))
