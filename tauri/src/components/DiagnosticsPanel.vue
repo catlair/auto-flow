@@ -271,6 +271,33 @@ function close() {
   gap: 8px;
   margin-bottom: 8px;
 }
+/* 「复制」这类内联动作：长得像链接，不要抢主按钮的视觉重量 */
+.af-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--td-brand-color, #0052d9);
+  font-size: 13px;
+  cursor: pointer;
+}
+.af-link:hover {
+  text-decoration: underline;
+}
+/* 「看屏幕 / 后台自检」的结果块：等宽、限高、可滚——OCR 一次能吐几十行，
+   不限高会把整个面板顶到看不见下面的按钮 */
+.af-diag-dump {
+  margin: 6px 0 0;
+  padding: 8px;
+  max-height: 220px;
+  overflow: auto;
+  background: var(--td-bg-color-secondarycontainer, #f3f3f3);
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
 .af-conn-row {
   display: flex;
   align-items: baseline;
