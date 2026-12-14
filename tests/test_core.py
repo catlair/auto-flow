@@ -66,7 +66,14 @@ def test_keymap_roundtrip():
 
 
 def test_keymap_single_char():
-    assert keymap.name_to_key("a") == "a"
+    """单字符要变成虚拟键码，不能返回字符本身。
+
+    pynput 对字符走 Unicode 通道，游戏不认（按键像没按）；数字键尤其明显。
+    """
+    k = keymap.name_to_key("a")
+    assert getattr(k, "vk", None) == 0, k
+    assert getattr(keymap.name_to_key("1"), "vk", None) == 18
+    assert getattr(keymap.name_to_key("F"), "vk", None) == 3
     assert keymap.name_to_key("vk:65") is not None
     assert keymap.name_to_key("") is None
     assert keymap.name_to_key("no-such-key") is None
@@ -1169,10 +1176,11 @@ def test_player_releases_keys_on_stop(monkeypatch):
     threading_stop.start()
     p.play(events, PlayOptions())
     threading_stop.join()
-    downs = [k for op, k in fk.log if op == "down"]
-    ups = [k for op, k in fk.log if op == "up"]
-    assert "a" in downs
-    assert "a" in ups  # 中断后补 release，不卡键
+    vks = lambda seq: [getattr(k, "vk", k) for k in seq]   # 单字符已映射成虚拟键码
+    downs = vks([k for op, k in fk.log if op == "down"])
+    ups = vks([k for op, k in fk.log if op == "up"])
+    assert 0 in downs      # "a" 的虚拟键码是 0
+    assert 0 in ups        # 中断后补 release，不卡键
 
 
 def test_player_suppress_hotkeys(monkeypatch):
@@ -1182,7 +1190,8 @@ def test_player_suppress_hotkeys(monkeypatch):
               MacroEvent(ts_ms=10, kind="key", key="a", pressed=True)]
     p.play(events, PlayOptions(suppress_keys={"F9", "F10", "F11"}))
     keys = [k for _, k in fk.log]
-    assert "a" in keys and not any(getattr(k, "name", "") == "f9" for k in keys)
+    assert 0 in [getattr(k, "vk", k) for k in keys]        # "a" 按下去了
+    assert not any(getattr(k, "name", "") == "f9" for k in keys)   # F9 被抑制
 
 
 def test_player_relative_base_unset_falls_back_to_origin(monkeypatch):
@@ -1206,8 +1215,8 @@ def test_player_keyboard_only_keeps_cursor(monkeypatch):
               MacroEvent(ts_ms=30, kind="key", key="a", pressed=False)]
     p.play(events, PlayOptions(use_relative=True, base_x=0, base_y=0))
     assert fm.pos == (777.0, 888.0)
-    downs = [k for op, k in fk.log if op == "down"]
-    assert "a" in downs
+    downs = [getattr(k, "vk", k) for op, k in fk.log if op == "down"]
+    assert 0 in downs
 
 
 def test_glide_reaches_target(monkeypatch):

@@ -31,6 +31,19 @@ def key_to_name(key) -> str:
     return str(key)
 
 
+# 字符 → macOS 虚拟键码（US 布局）。大小写映射到同一个键：
+# 游戏读的是物理键位，不区分大小写；要真打大写，那是「输入文本」的事，不走这里。
+_CHAR_TO_VK = {
+    "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9,
+    "b": 11, "q": 12, "w": 13, "e": 14, "r": 15, "y": 16, "t": 17,
+    "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23, "=": 24,
+    "9": 25, "7": 26, "-": 27, "8": 28, "0": 29,
+    "]": 30, "o": 31, "u": 32, "[": 33, "i": 34, "p": 35, "l": 37, "j": 38,
+    "'": 39, "k": 40, ";": 41, "\\": 42, ",": 43, "/": 44, "n": 45, "m": 46,
+    ".": 47, " ": 49, "`": 50,
+}
+
+
 def name_to_key(name: str):
     """脚本键名 → pynput 可按下的对象。"""
     if not name:
@@ -47,7 +60,12 @@ def name_to_key(name: str):
     if low in _NAME_MAP:            # 直接给了 pynput 名（space/enter/f9…）
         return Key[low] if low in Key.__members__ else None
     if len(name) == 1:
-        return name
+        # 单字符**必须**换成虚拟键码，不能直接返回字符：
+        # pynput 收到字符时走的是「设置 Unicode 字符串」那条通道，
+        # 游戏（原生输入）不认这种事件——按键像没按一样。
+        # 2026-12-14 两次真机事故：键盘节点按 "1" 无反应、录制回放里的 "1" 也失效。
+        vk = _CHAR_TO_VK.get(name.lower())
+        return KeyCode.from_vk(vk) if vk is not None else name
     if low in Key.__members__:      # 其它 pynput 原始名
         return Key[low]
     return None
