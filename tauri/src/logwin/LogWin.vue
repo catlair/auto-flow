@@ -233,6 +233,23 @@ onUnmounted(() => {
   background: #3a4250;
   color: #fff;
 }
+/* 窄窗（240 宽）时标题栏放不下「运行中」三个字，先让它走开——
+   状态还有左侧那个点（绿=运行中）在，信息没丢。 */
+@media (max-width: 300px) {
+  .af-logwin-state {
+    display: none;
+  }
+  .af-logwin-btn {
+    padding: 4px 5px;
+  }
+  .af-logwin-head {
+    gap: 4px;
+    padding: 5px 4px 5px 7px;
+  }
+  .af-logwin-row {
+    padding: 2px 6px;
+  }
+}
 .af-logwin-list {
   flex: 1 1 auto;
   overflow-y: auto;
