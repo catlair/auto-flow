@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 循环 v10",
+  "name": "燕云·刷奶塔 循环 v11",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
@@ -401,6 +401,116 @@
       "name": "等 1.5s 落地",
       "x": 1540,
       "y": 860
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "於突鸟",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 2.5,
+        "search_left_pct": 40,
+        "search_right_pct": 95,
+        "search_top_pct": 28,
+        "search_bottom_pct": 78
+      },
+      "enabled": true,
+      "uid": "c_can1",
+      "name": "能捡吗？有「於突鸟」吗①",
+      "x": 460,
+      "y": 480
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_can1",
+      "name": "还没浮出来·等 500ms",
+      "x": 460,
+      "y": 600
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "於突鸟",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 2.5,
+        "search_left_pct": 40,
+        "search_right_pct": 95,
+        "search_top_pct": 28,
+        "search_bottom_pct": 78
+      },
+      "enabled": true,
+      "uid": "c_can1b",
+      "name": "再判一次①",
+      "x": 640,
+      "y": 600
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "於突鸟",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 2.5,
+        "search_left_pct": 40,
+        "search_right_pct": 95,
+        "search_top_pct": 28,
+        "search_bottom_pct": 78
+      },
+      "enabled": true,
+      "uid": "c_can2",
+      "name": "能捡吗？有「於突鸟」吗②",
+      "x": 460,
+      "y": 700
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_can2",
+      "name": "还没浮出来·等 500ms",
+      "x": 460,
+      "y": 820
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "於突鸟",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 2.5,
+        "search_left_pct": 40,
+        "search_right_pct": 95,
+        "search_top_pct": 28,
+        "search_bottom_pct": 78
+      },
+      "enabled": true,
+      "uid": "c_can2b",
+      "name": "再判一次②",
+      "x": 640,
+      "y": 820
     }
   ],
   "edges": [
@@ -414,18 +524,6 @@
       "src": "c_cnt",
       "port": "case:1",
       "dst": "c_f0",
-      "dst_side": "left"
-    },
-    {
-      "src": "c_cnt",
-      "port": "case:2",
-      "dst": "c_loot1",
-      "dst_side": "left"
-    },
-    {
-      "src": "c_cnt",
-      "port": "case:3",
-      "dst": "c_loot2",
       "dst_side": "left"
     },
     {
@@ -468,12 +566,6 @@
       "src": "d_k0",
       "port": "out",
       "dst": "c_ok0",
-      "dst_side": "left"
-    },
-    {
-      "src": "c_ok0",
-      "port": "true",
-      "dst": "c_cnt",
       "dst_side": "left"
     },
     {
@@ -538,12 +630,6 @@
     },
     {
       "src": "c_ok1",
-      "port": "true",
-      "dst": "c_cnt",
-      "dst_side": "left"
-    },
-    {
-      "src": "c_ok1",
       "port": "false",
       "dst": "c_f1",
       "dst_side": "left"
@@ -582,6 +668,90 @@
       "src": "d_one",
       "port": "out",
       "dst": "c_cnt",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_cnt",
+      "port": "case:2",
+      "dst": "c_can1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_can1",
+      "port": "true",
+      "dst": "c_loot1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_can1",
+      "port": "false",
+      "dst": "d_can1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_can1",
+      "port": "out",
+      "dst": "c_can1b",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_can1b",
+      "port": "true",
+      "dst": "c_loot1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_can1b",
+      "port": "false",
+      "dst": "d_s1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_ok0",
+      "port": "true",
+      "dst": "c_can1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_cnt",
+      "port": "case:3",
+      "dst": "c_can2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_can2",
+      "port": "true",
+      "dst": "c_loot2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_can2",
+      "port": "false",
+      "dst": "d_can2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_can2",
+      "port": "out",
+      "dst": "c_can2b",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_can2b",
+      "port": "true",
+      "dst": "c_loot2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_can2b",
+      "port": "false",
+      "dst": "d_s2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_ok1",
+      "port": "true",
+      "dst": "c_can2",
       "dst_side": "left"
     }
   ]
