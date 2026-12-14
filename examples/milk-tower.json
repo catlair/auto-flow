@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "燕云·刷奶塔 循环 v14",
+  "name": "燕云·刷奶塔 循环 v15",
   "speed": 1,
   "repeat": 1,
   "max_rounds": 0,
@@ -22,7 +22,7 @@
     {
       "type": "note",
       "params": {
-        "text": "刷奶塔 v8 —— 按左上角计数分派，不再按时间线硬走\n\n左上角「剿灭白雀经阁据点内突袭 X/10」的 X 只会是 0 / 1 / 2：\n  0 = 这一波刚开始（两只都没杀）→ 杀第一只\n  1 = 第一只已杀            → 捡掉落 → 跳 → 杀第二只\n  2 = 两只都杀完            → 捡掉落 → Space 拉怪飞上天 → **等计数消失** → 再等 500ms → 判一次计数（真没了才按 1 千斤坠）\n\n每一步做完都回到「看计数」重新分派，所以某一步没成功时会自动重试，\n而不是照着时间线一路走错（这正是 v4 摔死的原因）。\n\n关键：数字键必须用虚拟键码 vk:18（字符 \"1\" 游戏不认）；\n捡掉落点名字「於突鸟」，不按 F（F 是交互，地上有别人放的东西会被抢）。\n\n【计数正则】`於突\\s*0` / `於突\\s*1` / `於突\\s*2` —— 只认「於突」后面那个数字。\nOCR 实测把 `1/10` 读成 `17`（斜杠和 /10 都糊了），所以别依赖 X/10 这种写法。\n日志没命中时会把区域内的文字全打出来，照那个改。"
+        "text": "刷奶塔 v8 —— 按左上角计数分派，不再按时间线硬走\n\n左上角「剿灭白雀经阁据点内突袭 X/10」的 X 只会是 0 / 1 / 2：\n  0 = 这一波刚开始（两只都没杀）→ 杀第一只\n  1 = 第一只已杀            → 捡掉落 → 跳 → 杀第二只\n  2 = 两只都杀完            → 捡掉落 → Space 拉怪飞上天 → **等计数消失** → 再等 500ms → 判一次计数（真没了才按 1 千斤坠）\n\n每一步做完都回到「看计数」重新分派，所以某一步没成功时会自动重试，\n而不是照着时间线一路走错（这正是 v4 摔死的原因）。\n\n关键：数字键必须用虚拟键码 vk:18（字符 \"1\" 游戏不认）；\n捡掉落点名字「於突鸟」，不按 F（F 是交互，地上有别人放的东西会被抢）。\n\n【计数正则】`於突\\s*0` / `於突\\s*1` / `於突\\s*2` —— 只认「於突」后面那个数字。\nOCR 实测把 `1/10` 读成 `17`（斜杠和 /10 都糊了），所以别依赖 X/10 这种写法。\n日志没命中时会把区域内的文字全打出来，照那个改。\n\n【F 兜底】等两次（约 2s）还看不到「F」提示，就照按一次——宁可按空，\n也不能一直等（2026-12-14 真机：屏幕上压根没有 F，脚本死等）。\n按空不会乱：计数不变 → 分派器回到「计数 0」再按一次。"
       },
       "enabled": true,
       "uid": "note",
@@ -597,6 +597,74 @@
       "name": "等 5s 复活",
       "x": 580,
       "y": 60
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "^F$",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 1,
+        "search_left_pct": 15,
+        "search_right_pct": 97,
+        "search_top_pct": 25,
+        "search_bottom_pct": 85
+      },
+      "enabled": true,
+      "uid": "c_f0b",
+      "name": "还是没 F？再判一次",
+      "x": 460,
+      "y": 400
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:3"
+      },
+      "enabled": true,
+      "uid": "k_f0_force",
+      "name": "没 F 也按一次 F（兜底）",
+      "x": 640,
+      "y": 400
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "^F$",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 1,
+        "search_left_pct": 15,
+        "search_right_pct": 97,
+        "search_top_pct": 25,
+        "search_bottom_pct": 85
+      },
+      "enabled": true,
+      "uid": "c_f1b",
+      "name": "还是没 F？再判一次②",
+      "x": 1180,
+      "y": 700
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:3"
+      },
+      "enabled": true,
+      "uid": "k_f1_force",
+      "name": "没 F 也按一次 F（兜底）②",
+      "x": 1360,
+      "y": 700
     }
   ],
   "edges": [
@@ -628,12 +696,6 @@
       "src": "c_f0",
       "port": "false",
       "dst": "d_wf0",
-      "dst_side": "left"
-    },
-    {
-      "src": "d_wf0",
-      "port": "out",
-      "dst": "c_f0",
       "dst_side": "left"
     },
     {
@@ -688,12 +750,6 @@
       "src": "c_f1",
       "port": "false",
       "dst": "d_wf1",
-      "dst_side": "left"
-    },
-    {
-      "src": "d_wf1",
-      "port": "out",
-      "dst": "c_f1",
       "dst_side": "left"
     },
     {
@@ -880,6 +936,54 @@
       "src": "d_heal",
       "port": "out",
       "dst": "c_dead",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_wf0",
+      "port": "out",
+      "dst": "c_f0b",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f0b",
+      "port": "true",
+      "dst": "k_f0",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f0b",
+      "port": "false",
+      "dst": "k_f0_force",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_f0_force",
+      "port": "out",
+      "dst": "d_k0",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_wf1",
+      "port": "out",
+      "dst": "c_f1b",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f1b",
+      "port": "true",
+      "dst": "k_f1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_f1b",
+      "port": "false",
+      "dst": "k_f1_force",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_f1_force",
+      "port": "out",
+      "dst": "d_k1",
       "dst_side": "left"
     }
   ]
