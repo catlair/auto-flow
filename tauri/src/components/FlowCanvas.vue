@@ -362,6 +362,30 @@ async function commitRename(uid: string, fallback: string) {
 }
 
 // ---- 添加节点 ----
+//
+// 节点类型已经有 14 种，平铺一个下拉里找起来太慢（还会继续加）。
+// 按用途分成四组 + 可输入搜索：找不到就打字（「录」「文」「分支」都能命中）。
+const NODE_GROUPS: { label: string; types: string[] }[] = [
+  { label: "流程", types: ["start", "end", "condition", "condition_group", "branch", "delay", "note"] },
+  { label: "操作", types: ["mouse", "keyboard"] },
+  { label: "识别", types: ["ocr_click", "image_click", "yolo_click", "text_absent"] },
+  { label: "录制", types: ["record_replay"] },
+];
+
+/** 后端新增了节点类型但这里没归类时，不能让它在下拉里悄悄消失 → 归到「其他」。 */
+const nodeGroups = computed(() => {
+  const defs = store.definitions;
+  const byType = new Map(defs.map((d) => [d.type, d]));
+  const used = new Set<string>();
+  const groups = NODE_GROUPS.map((g) => {
+    const items = g.types.map((t) => byType.get(t)).filter(Boolean) as typeof defs;
+    for (const d of items) used.add(d.type);
+    return { label: g.label, items };
+  }).filter((g) => g.items.length > 0);
+  const rest = defs.filter((d) => !used.has(d.type));
+  if (rest.length) groups.push({ label: "其他", items: rest });
+  return groups;
+});
 
 /**
  * 新节点落在**当前视口中心**，而不是固定的 (80, 80)。
@@ -505,13 +529,16 @@ watch(
   <div ref="wrapEl" class="af-flow-wrap">
     <div class="af-flow-bar">
       <t-select
-        placeholder="添加节点…"
+        placeholder="添加节点…（可输入）"
         :value="null"
         size="small"
-        style="width: 132px"
+        style="width: 168px"
+        filterable
         @change="onAdd"
       >
-        <t-option v-for="d in store.definitions" :key="d.type" :value="d.type" :label="d.name" />
+        <t-option-group v-for="g in nodeGroups" :key="g.label" :label="g.label">
+          <t-option v-for="d in g.items" :key="d.type" :value="d.type" :label="d.name" />
+        </t-option-group>
       </t-select>
       <t-button
         size="small"
