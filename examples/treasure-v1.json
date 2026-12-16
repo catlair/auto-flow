@@ -1,0 +1,129 @@
+{
+  "version": 4,
+  "name": "燕云·换宝会 循环 v1",
+  "speed": 1,
+  "repeat": 1,
+  "max_rounds": 0,
+  "round_uids": [],
+  "round_end_uids": [],
+  "start": "start",
+  "nodes": [
+    {
+      "type": "start",
+      "params": {},
+      "enabled": true,
+      "uid": "start",
+      "name": "开始",
+      "x": 40,
+      "y": 220
+    },
+    {
+      "type": "note",
+      "params": {
+        "text": "换宝会（燕语江湖 → 活动 → 甚楼换宝会）\n\n① 看右侧「已获得 X/1800」：到 1800 就停（这一周/这一期刷满了）\n② 没到 → 按 Space（开始匹配）\n\n入口页特征：标题「换宝会」、右下角「Space 开始匹配」。\n结束页特征：中间「结束」「甚楼换宝会」、右下角「Space 再来一局」。"
+      },
+      "enabled": true,
+      "uid": "note",
+      "name": "使用说明（不执行）",
+      "x": 40,
+      "y": 40
+    },
+    {
+      "type": "condition",
+      "params": {
+        "check": "文字匹配",
+        "image_path": "",
+        "text": "1800\\s*/\\s*1800",
+        "model_path": "",
+        "label": "",
+        "confidence": 0.8,
+        "timeout_s": 0,
+        "search_left_pct": 60,
+        "search_right_pct": 100,
+        "search_top_pct": 60,
+        "search_bottom_pct": 85
+      },
+      "enabled": true,
+      "uid": "c_done",
+      "name": "已获得到 1800 了吗？",
+      "x": 220,
+      "y": 220
+    },
+    {
+      "type": "end",
+      "params": {},
+      "enabled": true,
+      "uid": "end",
+      "name": "刷满了·结束",
+      "x": 400,
+      "y": 120
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_space",
+      "name": "按 Space（开始匹配）",
+      "x": 400,
+      "y": 260
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 5000,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_load",
+      "name": "等进入对局（待补充）",
+      "x": 580,
+      "y": 260
+    },
+    {
+      "type": "end",
+      "params": {},
+      "enabled": true,
+      "uid": "end2",
+      "name": "对局内步骤待补充",
+      "x": 760,
+      "y": 260
+    }
+  ],
+  "edges": [
+    {
+      "src": "start",
+      "port": "out",
+      "dst": "c_done",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_done",
+      "port": "true",
+      "dst": "end",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_done",
+      "port": "false",
+      "dst": "k_space",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_space",
+      "port": "out",
+      "dst": "d_load",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_load",
+      "port": "out",
+      "dst": "end2",
+      "dst_side": "left"
+    }
+  ]
+}

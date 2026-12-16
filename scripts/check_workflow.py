@@ -34,8 +34,21 @@ def check(path: str) -> list[str]:
     errs: list[str] = []
     wf = Workflow.load(path)
     by = {n.uid: n for n in wf.nodes}
-    if wf.start not in by:
-        errs.append("入口 %r 不存在" % wf.start)
+    # 入口规则必须与执行器一致（Executor.entry_uid）：显式 start 优先，
+    # 其次第一个 start 节点，最后退回第一个节点。
+    # 以前这里要求 start 必须在，于是「只有一个 record_replay 节点」的录制工作流
+    # （用户从录制落到画布的那种）会被误报成「入口 '' 不存在」，而它跑得好好的。
+    if not wf.nodes:
+        errs.append("空工作流：一个节点都没有")
+        return errs
+    entry = wf.start if (wf.start and wf.start in by) else ""
+    if not entry:
+        for n in wf.nodes:
+            if n.type == "start":
+                entry = n.uid
+                break
+    if not entry:
+        entry = wf.nodes[0].uid
 
     nxt: dict[tuple[str, str], str] = {}
     for ed in wf.edges:
@@ -64,6 +77,10 @@ def check(path: str) -> list[str]:
         if nd.type == "note":
             continue
         for p in ports(nd):
+            # out 没接 = 这条路径到此结束，执行器本来就这么处理（走完就停）。
+            # 只有 branch/condition 的分支口没接才值得报——那多半是漏了哪一路。
+            if p == PORT_OUT:
+                continue
             if (nd.uid, p) not in nxt:
                 errs.append("出口没接线：%s（%s）的 %s" % (nd.name, nd.uid, p))
         if nd.type == "branch":
@@ -73,7 +90,7 @@ def check(path: str) -> list[str]:
                     errs.append("分支 %s 的第 %d 路没填判据" % (nd.name, i))
 
     seen: set[str] = set()
-    stack = [wf.start]
+    stack = [entry]
     while stack:
         cur = stack.pop()
         if cur in seen or cur not in by:
