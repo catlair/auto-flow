@@ -373,6 +373,29 @@ F/Space 这类键一直用 `vk:3` / `vk:49`，所以没暴露过这个问题。
 2. **同一个键（Space）在不同计数下含义不同**，这正是教训 13 的又一例。写脚本时先看计数再决定按什么，
    而不是把「Space 后面等 1.6s」当成固定流程。
 
+### 24. PyObjC 调 Vision 必须套 autorelease pool，否则内存会吃光
+
+`core/ocr.py` 的 `recognize_texts` / `recognize_bgr` 现在都包在
+`objc.autorelease_pool()` 里（装饰器 `_autoreleased`）。
+
+为什么：Vision 每次调用都会建一堆 **autorelease** 的 ObjC 对象——
+整屏 PNG 字节的 NSData、CGImage、VNImageRequestHandler、VNRecognizeTextRequest、
+每条识别结果的候选串。池子不排空就没人释放。
+
+实测（12 条文字的 1400×900 图，工作线程里循环）：
+
+| | 每 20 次 | 每次 |
+| --- | --- | --- |
+| 修复前 | +3.7 MB | ≈185 KB |
+| 修复后（300 次） | +0.2 MB | ≈3.6 KB（噪声级） |
+
+真机后果（2026-12-16）：脚本跑一夜，Auto Flow 涨到 **21.6 GB**，
+macOS 弹「系统的应用程序内存不足」。这个泄漏跟游戏无关，纯属我们这边。
+
+**排查方法**：写个 30 行探针，在 `threading.Thread` 里循环调目标函数、
+每 20 次打印 `ps -o rss= -p <pid>`。主线程测不出来（PyObjC 给主线程建了池），
+一定要在工作线程里测——脚本里的 OCR 就是在工作线程跑的。
+
 ## 五、写新脚本的推荐顺序
 
 1. **先手动走一遍**，把每个界面的「独有文字」记下来（这一步最关键，能省掉后面一半的返工）。

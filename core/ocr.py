@@ -129,6 +129,27 @@ def drop_own_window_hits(hits: list) -> list:
     return kept
 
 
+def _autoreleased(fn):
+    """把一次 OCR 包进 Cocoa 的 autorelease pool。
+
+    为什么必须有：Vision 那条路每调一次都要建一堆 ObjC 对象
+    （NSData ← 整屏 PNG 字节、CGImage、VNImageRequestHandler、VNRecognizeTextRequest、
+    每条识别结果的候选串…）。这些对象都是 **autorelease** 的，池子不排空就没人释放。
+    脚本跑一夜 = 几万次 OCR，实测每 20 次漏 3.7MB（≈185KB/次）——
+    2026-12-16 真机内存被吃光：Auto Flow 21.6GB、系统弹「内存不足」。
+    """
+    import functools
+    import objc
+
+    @functools.wraps(fn)
+    def inner(*args, **kwargs):
+        with objc.autorelease_pool():
+            return fn(*args, **kwargs)
+
+    return inner
+
+
+@_autoreleased
 def recognize_bgr(bgr, languages: list | None = None) -> list[TextHit]:
     """对一张现成的 BGR 图做 OCR，坐标是**这张图的像素坐标**（左上原点）。
 
@@ -171,6 +192,7 @@ def recognize_bgr(bgr, languages: list | None = None) -> list[TextHit]:
     return hits
 
 
+@_autoreleased
 def recognize_texts(cap, languages: list | None = None) -> list[TextHit]:
     """对截图做 OCR，返回所有文本及全局逻辑坐标中心点。"""
     import cv2

@@ -523,3 +523,17 @@ def test_condition_regex_passes_text(monkeypatch):
     task.run(ctx)
     assert seen["value"] == "^F$", seen
     assert ports == ["false"]
+
+
+def test_ocr_is_autoreleased():
+    """OCR 必须包在 Cocoa autorelease pool 里。
+
+    Vision 每次调用都建一堆 autorelease 的 ObjC 对象（整屏 PNG 的 NSData、
+    CGImage、VNImageRequestHandler…）。池子不排空就没人释放——实测 185KB/次，
+    跑一夜把内存吃光（2026-12-16 真机 21.6GB，系统弹内存不足）。
+    """
+    from core import ocr
+
+    assert hasattr(ocr, "_autoreleased"), "少了 autorelease 包装"
+    for fn in (ocr.recognize_texts, ocr.recognize_bgr):
+        assert hasattr(fn, "__wrapped__"), fn
