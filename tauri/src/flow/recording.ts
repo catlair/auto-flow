@@ -6,7 +6,6 @@
  * 实际节点上还挂着那个 id）、时长写成 `90000ms`。抽出来就能直接跑。
  */
 
-import { formatDuration } from "./duration";
 
 /** 录制库里一条录制的元信息（**不含 events**，见后端 recording_lib.list_meta）。 */
 export interface RecMeta {
@@ -35,7 +34,17 @@ export function isLibSource(params: Record<string, any> | null | undefined): boo
 
 /** 时长：`90000` → "1分30秒"；与参数面板共用 duration.ts 的那份实现，不再抄第二遍。 */
 export function fmtRecDuration(ms: unknown): string {
-  return formatDuration(ms);
+  // 库里那行元信息要的是「一眼看出多长」，不是四格编辑器那种精度：
+  // 「22秒189毫秒」读起来像在报错，22.2s 就够。≥1 分钟仍用分/时，否则全是 900.0s。
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n <= 0) return "0s";
+  const sec = n / 1000;
+  if (sec < 60) return sec.toFixed(1) + "s";
+  const m = Math.floor(sec / 60);
+  const rest = Math.round(sec % 60);
+  if (m < 60) return `${m}分${String(rest).padStart(2, "0")}秒`;
+  const h = Math.floor(m / 60);
+  return `${h}时${String(m % 60).padStart(2, "0")}分`;
 }
 
 /**

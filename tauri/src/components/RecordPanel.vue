@@ -378,10 +378,39 @@ const libItems = computed<RecMeta[]>(() => store.recordingLib);
 const libCurrent = computed(() => store.recordingLibCurrent);
 
 /** 库里一条的副标题：条数 / 时长 / 创建时间，列表上一行看完。 */
+/** 行尾 ⋯ 里的次要操作。直接编辑是「载入 + 每次改动自动写回」。 */
+function rowMenu(m: RecMeta) {
+  return [
+    {
+      content: libCurrent.value?.editing && libCurrent.value?.id === m.id
+        ? "直接编辑（进行中）"
+        : "直接编辑",
+      value: "edit",
+    },
+    { content: "改名", value: "rename" },
+    { content: "删除", value: "delete" },
+  ];
+}
+
+function onRowMenu(m: RecMeta, d: any) {
+  switch (String(d?.value ?? "")) {
+    case "edit":
+      onLibEdit(m);
+      break;
+    case "rename":
+      onLibStartRename(m);
+      break;
+    case "delete":
+      onLibDelete(m);
+      break;
+  }
+}
+
 function libSub(m: RecMeta): string {
   const parts = [`${m.count} 条`];
   if (m.duration_ms) parts.push(fmtRecDuration(m.duration_ms));
-  if (m.created_at) parts.push(m.created_at);
+  // 默认名字就是「录制 <时间>」，再跟一遍时间纯属重复；改过名的才需要它
+  if (m.created_at && !String(m.name ?? "").includes(m.created_at)) parts.push(m.created_at);
   return parts.join(" · ");
 }
 
@@ -530,7 +559,7 @@ async function onLibDelete(m: RecMeta) {
            「有改动」由后端按 rev 比对判定（不是前端自己记），编辑接口漏一个也会显示出来。 -->
       <div class="af-lib-state">
         <template v-if="!store.lastRecordCount">
-          <span class="af-lib-hint">还没有录制内容，录完会自动存进库。</span>
+          <span class="af-lib-hint">当前没有载入的录制 · 点下面「载入」选一条</span>
         </template>
         <template v-else-if="libCurrent && !libCurrent.dirty">
           <span class="af-probe ok">✓ 已同步到「{{ libCurrent.name }}」</span>
@@ -590,19 +619,17 @@ async function onLibDelete(m: RecMeta) {
           <button class="af-chip" :disabled="libBusy || store.recording" @click="onLibLoad(m)">
             载入
           </button>
-          <!-- 「直接编辑」= 载入 + 每次编辑自动写回。与「载入」只差收尾，
-               所以紧挨着放，用户一眼能看出这是同一件事的两种收尾方式。 -->
-          <button
-            class="af-chip"
-            :disabled="libBusy || store.recording"
-            :class="{ on: libCurrent?.editing && libCurrent?.id === m.id }"
-            @click="onLibEdit(m)"
-          >
-            直接编辑
-          </button>
           <button class="af-chip" :disabled="libBusy" @click="onLibToNode(m)">落到画布</button>
-          <button class="af-chip" :disabled="libBusy" @click="onLibStartRename(m)">改名</button>
-          <button class="af-chip" :disabled="libBusy" @click="onLibDelete(m)">删除</button>
+          <!-- 次要操作（直接编辑 / 改名 / 删除）收进 ⋯：每条 5 个按钮摆两行，
+               一屏只放得下 4 条，而改名和删除一周用一次。 -->
+          <t-dropdown
+            trigger="click"
+            :options="rowMenu(m)"
+            :disabled="libBusy"
+            @click="(d: any) => onRowMenu(m, d)"
+          >
+            <button class="af-chip" :disabled="libBusy" title="更多操作">⋯</button>
+          </t-dropdown>
         </template>
       </div>
     </div>

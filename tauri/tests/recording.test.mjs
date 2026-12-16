@@ -93,8 +93,9 @@ test("缺 source（老流程文件）按内嵌算", () => {
 
 test("时长复用 duration.ts 的那份实现", () => {
   assert.equal(fmtRecDuration(90000), "1分30秒");
-  assert.equal(fmtRecDuration(0), "0毫秒");
+  assert.equal(fmtRecDuration(0), "0s");
   assert.equal(fmtRecDuration(5400000), "1时30分");
+  assert.equal(fmtRecDuration(22189), "22.2s");
 });
 
 // --------------------------------------------------------------------------- //
@@ -363,7 +364,10 @@ test("库里每条都能「直接编辑」，编辑模式有常驻提示条", ()
   // 2026-09-17 就是栽在这：处理函数写好了，模板里一个 @click 都没挂，
   // 界面**点不到**这个入口，而所有测试全绿（真机目视才发现）。
   // 所以这里必须断言**模板里挂上了**（`@click="onLibEdit(m)"`）。
-  assert.match(recordSrc, /@click="onLibEdit\(m\)"/, "「直接编辑」按钮没挂到模板上");
+  // 「直接编辑」现在是行尾 ⋯ 菜单里的一项（每条 5 个按钮摆两行太挤）。
+  // 仍然要断言**模板 → 菜单 → 处理函数**这条链是通的，而不是只看函数定义。
+  assert.match(recordSrc, /@click="\(d: any\) => onRowMenu\(m, d\)"/, "⋯ 菜单没挂到模板上");
+  assert.match(recordSrc, /case "edit":\s*\n\s*onLibEdit\(m\)/, "菜单里的「直接编辑」没接到 onLibEdit");
   assert.match(recordSrc, /@click="onLibEndEdit"/, "「完成编辑」按钮没挂到模板上");
   assert.match(recordSrc, /v-if="libCurrent\?\.editing"/, "没有编辑模式提示条");
   // 提示条必须说清「改动会立刻写回」——否则用户分不出它和「载入」的区别，

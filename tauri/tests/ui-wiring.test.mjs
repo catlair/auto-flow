@@ -71,15 +71,35 @@ test("组件里定义的处理函数都真的挂到了模板上（写了没挂 =
     const tpl = templateOf(src)
       // 模板注释里提到某个函数名不算「挂上了」
       .replace(/<!--[\s\S]*?-->/g, "");
-    const defs = [...src.matchAll(/^[ \t]*(?:async\s+)?function\s+(on[A-Z]\w*)\s*\(/gm)]
-      .map((m) => m[1])
-      .filter((n) => !LIFECYCLE.has(n));
+    const hits = [...src.matchAll(/^[ \t]*(?:async\s+)?function\s+(on[A-Z]\w*)\s*\(/gm)];
+    const defs = hits.map((m) => m[1]).filter((n) => !LIFECYCLE.has(n));
     checked += defs.length;
+    // 每个处理函数的函数体（到下一个顶层 function 为止），用于查「它又调了谁」
+    const body = new Map();
+    hits.forEach((m, i) => {
+      const end = i + 1 < hits.length ? hits[i + 1].index : src.length;
+      body.set(m[1], src.slice(m.index, end));
+    });
+    // 从模板里直接出现的处理函数出发，沿着「函数体里调用的其他处理函数」做可达性。
+    // 为什么要有这一步：次要操作会收进菜单（⋯）——模板里只出现 onRowMenu，
+    // 而 onLibEdit / onLibStartRename 是在 onRowMenu 的 switch 里被调用的。
+    // 只看模板会把这种**真的能点到**的入口误报成「没挂」。
+    const reachable = new Set(defs.filter((n) => new RegExp(`\\b${n}\\b`).test(tpl)));
+    const queue = [...reachable];
+    while (queue.length) {
+      const cur = queue.pop();
+      const b = body.get(cur) ?? "";
+      for (const n of defs) {
+        if (!reachable.has(n) && new RegExp(`\\b${n}\\b`).test(b)) {
+          reachable.add(n);
+          queue.push(n);
+        }
+      }
+    }
     for (const n of defs) {
       // 不要求 `@click` 形式：`onConfirm` 就是通过
       // `:confirm-btn="{ onClick: onConfirm }"` 这个 prop 传进去的。
-      // 判据只到「模板里提到过这个名字」，够拦住"压根没接"这一类。
-      if (!new RegExp(`\\b${n}\\b`).test(tpl)) bad.push(`${rel}: ${n}`);
+      if (!reachable.has(n)) bad.push(`${rel}: ${n}`);
     }
   }
   assert.ok(checked > 15, `只检查了 ${checked} 个处理函数，正则大概失配了`);
