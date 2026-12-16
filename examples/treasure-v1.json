@@ -1,10 +1,12 @@
 {
   "version": 4,
-  "name": "燕云·换宝会 循环 v1",
+  "name": "燕云·换宝会 循环 v2",
   "speed": 1,
   "repeat": 1,
-  "max_rounds": 0,
-  "round_uids": [],
+  "max_rounds": 8,
+  "round_uids": [
+    "k_again"
+  ],
   "round_end_uids": [],
   "start": "start",
   "nodes": [
@@ -15,12 +17,12 @@
       "uid": "start",
       "name": "开始",
       "x": 40,
-      "y": 220
+      "y": 320
     },
     {
       "type": "note",
       "params": {
-        "text": "换宝会（燕语江湖 → 活动 → 甚楼换宝会）\n\n① 看右侧「已获得 X/1800」：到 1800 就停（这一周/这一期刷满了）\n② 没到 → 按 Space（开始匹配）\n\n入口页特征：标题「换宝会」、右下角「Space 开始匹配」。\n结束页特征：中间「结束」「甚楼换宝会」、右下角「Space 再来一局」。"
+        "text": "换宝会（燕语江湖 → 活动 → 甚楼换宝会）\n\n① 入口页：已获得 1800/1800 → 结束；否则 Space 开始匹配\n② 加载（剑影藏心）→ 挑选宝匣存放策略：点一张卡 → Space 确认\n③ 每轮：点下面那行字（持有匣X / 他人宝匣X）→ Space 确认选择 / 交换\n④ 出现「继续」→ Space（可能连续两次）\n⑤ 结束页 → Space 再来一局 → 回到 ②\n\n一局 120 分：1800 还差多少 / 120 = 还要几局（填在运行面板的「跑 N 轮后停」）。\n轮次标记：一轮 = 一局（按「再来一局」计）。"
       },
       "enabled": true,
       "uid": "note",
@@ -47,7 +49,7 @@
       "uid": "c_done",
       "name": "已获得到 1800 了吗？",
       "x": 220,
-      "y": 220
+      "y": 320
     },
     {
       "type": "end",
@@ -56,7 +58,32 @@
       "uid": "end",
       "name": "刷满了·结束",
       "x": 400,
-      "y": 120
+      "y": 200
+    },
+    {
+      "type": "branch",
+      "params": {
+        "case_count": 6,
+        "case1_kind": "文字存在",
+        "case1_value": "开始匹配",
+        "case2_kind": "文字存在",
+        "case2_value": "存放策略",
+        "case3_kind": "文字存在",
+        "case3_value": "参与交换",
+        "case4_kind": "文字存在",
+        "case4_value": "高价值宝匣",
+        "case5_kind": "文字存在",
+        "case5_value": "继续",
+        "case6_kind": "文字存在",
+        "case6_value": "再来一局",
+        "confidence": 0.8,
+        "timeout_s": 0
+      },
+      "enabled": true,
+      "uid": "c_disp",
+      "name": "判定·现在在哪一屏",
+      "x": 400,
+      "y": 360
     },
     {
       "type": "keyboard",
@@ -66,32 +93,291 @@
         "keys": "vk:49"
       },
       "enabled": true,
-      "uid": "k_space",
+      "uid": "k_start",
       "name": "按 Space（开始匹配）",
-      "x": 400,
-      "y": 260
+      "x": 620,
+      "y": 180
     },
     {
       "type": "delay",
       "params": {
         "mode": "延时毫秒",
-        "ms": 5000,
+        "ms": 3000,
         "at": "09:00:00"
       },
       "enabled": true,
-      "uid": "d_load",
-      "name": "等进入对局（待补充）",
-      "x": 580,
-      "y": 260
+      "uid": "d_start",
+      "name": "等加载",
+      "x": 800,
+      "y": 180
     },
     {
-      "type": "end",
-      "params": {},
+      "type": "mouse",
+      "params": {
+        "action": "click",
+        "button": "left",
+        "anchor": "win_tl",
+        "x": 290,
+        "y": 290,
+        "use_relative": false,
+        "scroll_dx": 0,
+        "scroll_dy": 0,
+        "scroll_unit": "line",
+        "scroll_target": "全局",
+        "drag_dx": 0,
+        "drag_dy": 0,
+        "drag_steps": 12,
+        "drag_ms": 400
+      },
       "enabled": true,
-      "uid": "end2",
-      "name": "对局内步骤待补充",
-      "x": 760,
-      "y": 260
+      "uid": "m_strat",
+      "name": "点「保守」那张卡",
+      "x": 620,
+      "y": 300
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 400,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_strat",
+      "name": "等选中",
+      "x": 800,
+      "y": 300
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_ok0",
+      "name": "按 Space（确认策略）",
+      "x": 980,
+      "y": 300
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_ok0",
+      "name": "等进入第 1 轮",
+      "x": 1160,
+      "y": 300
+    },
+    {
+      "type": "ocr_click",
+      "params": {
+        "text": "持有匣一",
+        "match_mode": "包含",
+        "action": "click",
+        "timeout_s": 2,
+        "interval_ms": 200,
+        "not_found": "跳过",
+        "click_pos": "目标中心",
+        "rel_x": 50,
+        "rel_y": 50,
+        "inset": 0,
+        "offset_x": 0,
+        "offset_y": 0,
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100,
+        "pick": "第一个",
+        "verify_text": "",
+        "verify_timeout_s": 1,
+        "verify_retries": 0,
+        "verify_fail": "继续走下一步"
+      },
+      "enabled": true,
+      "uid": "l_pick1",
+      "name": "点「持有匣一」",
+      "x": 620,
+      "y": 420
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 400,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_pick1",
+      "name": "等选中",
+      "x": 800,
+      "y": 420
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_ok1",
+      "name": "按 Space（确认选择）",
+      "x": 980,
+      "y": 420
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_ok1",
+      "name": "等下一轮",
+      "x": 1160,
+      "y": 420
+    },
+    {
+      "type": "ocr_click",
+      "params": {
+        "text": "他人宝匣一",
+        "match_mode": "包含",
+        "action": "click",
+        "timeout_s": 2,
+        "interval_ms": 200,
+        "not_found": "跳过",
+        "click_pos": "目标中心",
+        "rel_x": 50,
+        "rel_y": 50,
+        "inset": 0,
+        "offset_x": 0,
+        "offset_y": 0,
+        "search_left_pct": 0,
+        "search_right_pct": 100,
+        "search_top_pct": 0,
+        "search_bottom_pct": 100,
+        "pick": "第一个",
+        "verify_text": "",
+        "verify_timeout_s": 1,
+        "verify_retries": 0,
+        "verify_fail": "继续走下一步"
+      },
+      "enabled": true,
+      "uid": "l_pick2",
+      "name": "点「他人宝匣一」",
+      "x": 620,
+      "y": 540
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 400,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_pick2",
+      "name": "等选中",
+      "x": 800,
+      "y": 540
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_ok2",
+      "name": "按 Space（交换）",
+      "x": 980,
+      "y": 540
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1500,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_ok2",
+      "name": "等下一轮",
+      "x": 1160,
+      "y": 540
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_cont",
+      "name": "按 Space（继续）",
+      "x": 620,
+      "y": 660
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1200,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_cont",
+      "name": "等下一屏",
+      "x": 800,
+      "y": 660
+    },
+    {
+      "type": "keyboard",
+      "params": {
+        "mode": "key",
+        "text": "",
+        "keys": "vk:49"
+      },
+      "enabled": true,
+      "uid": "k_again",
+      "name": "按 Space（再来一局）",
+      "x": 620,
+      "y": 780
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 3000,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_again",
+      "name": "等新一局",
+      "x": 800,
+      "y": 780
+    },
+    {
+      "type": "delay",
+      "params": {
+        "mode": "延时毫秒",
+        "ms": 1000,
+        "at": "09:00:00"
+      },
+      "enabled": true,
+      "uid": "d_unk",
+      "name": "认不出·等 1s 再看",
+      "x": 620,
+      "y": 900
     }
   ],
   "edges": [
@@ -110,19 +396,163 @@
     {
       "src": "c_done",
       "port": "false",
-      "dst": "k_space",
+      "dst": "c_disp",
       "dst_side": "left"
     },
     {
-      "src": "k_space",
-      "port": "out",
-      "dst": "d_load",
+      "src": "c_disp",
+      "port": "case:1",
+      "dst": "k_start",
       "dst_side": "left"
     },
     {
-      "src": "d_load",
+      "src": "c_disp",
+      "port": "case:2",
+      "dst": "m_strat",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_disp",
+      "port": "case:3",
+      "dst": "l_pick1",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_disp",
+      "port": "case:4",
+      "dst": "l_pick2",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_disp",
+      "port": "case:5",
+      "dst": "k_cont",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_disp",
+      "port": "case:6",
+      "dst": "k_again",
+      "dst_side": "left"
+    },
+    {
+      "src": "c_disp",
+      "port": "else",
+      "dst": "d_unk",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_start",
       "port": "out",
-      "dst": "end2",
+      "dst": "d_start",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_start",
+      "port": "out",
+      "dst": "c_disp",
+      "dst_side": "left"
+    },
+    {
+      "src": "m_strat",
+      "port": "out",
+      "dst": "d_strat",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_strat",
+      "port": "out",
+      "dst": "k_ok0",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_ok0",
+      "port": "out",
+      "dst": "d_ok0",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_ok0",
+      "port": "out",
+      "dst": "c_disp",
+      "dst_side": "left"
+    },
+    {
+      "src": "l_pick1",
+      "port": "out",
+      "dst": "d_pick1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_pick1",
+      "port": "out",
+      "dst": "k_ok1",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_ok1",
+      "port": "out",
+      "dst": "d_ok1",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_ok1",
+      "port": "out",
+      "dst": "c_disp",
+      "dst_side": "left"
+    },
+    {
+      "src": "l_pick2",
+      "port": "out",
+      "dst": "d_pick2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_pick2",
+      "port": "out",
+      "dst": "k_ok2",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_ok2",
+      "port": "out",
+      "dst": "d_ok2",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_ok2",
+      "port": "out",
+      "dst": "c_disp",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_cont",
+      "port": "out",
+      "dst": "d_cont",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_cont",
+      "port": "out",
+      "dst": "c_disp",
+      "dst_side": "left"
+    },
+    {
+      "src": "k_again",
+      "port": "out",
+      "dst": "d_again",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_again",
+      "port": "out",
+      "dst": "c_disp",
+      "dst_side": "left"
+    },
+    {
+      "src": "d_unk",
+      "port": "out",
+      "dst": "c_disp",
       "dst_side": "left"
     }
   ]
