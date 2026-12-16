@@ -361,6 +361,39 @@ async function commitRename(uid: string, fallback: string) {
   }
 }
 
+// ---- 节点列表：直接定位，不用在图上找 ----
+//
+// 图一大（江湖弈 20+ 个节点、分支线互相跨）就根本找不到要改的那个。
+// 列表按名字/类型搜，点一下选中并把视图移到它身上。
+const nodeListOpen = ref(false);
+const nodeQuery = ref("");
+
+const nodeList = computed(() => {
+  const typeName = new Map(store.definitions.map((d) => [d.type, d.name]));
+  const kw = nodeQuery.value.trim().toLowerCase();
+  return store.workflow.nodes
+    .map((n, i) => ({ n, i, typeName: typeName.get(n.type) ?? n.type }))
+    .filter(({ n, typeName: tn }) => {
+      if (!kw) return true;
+      return `${n.name ?? ""} ${tn} ${n.type}`.toLowerCase().includes(kw);
+    });
+});
+
+/** 选中第 i 个节点，并把画布视图移到它中间（保持当前缩放）。 */
+function focusNode(i: number) {
+  const n = store.workflow.nodes[i];
+  if (!n) return;
+  store.selectNode(i);
+  const fnode = flow.value?.findNode?.(n.uid);
+  const w = fnode?.dimensions?.width ?? 180;
+  const h = fnode?.dimensions?.height ?? 80;
+  const zoom = flow.value?.getViewport?.().zoom ?? 1;
+  void flow.value?.setCenter?.((n.x ?? 0) + w / 2, (n.y ?? 0) + h / 2, {
+    zoom,
+    duration: 250,
+  });
+}
+
 // ---- 添加节点 ----
 //
 // 节点类型已经有 14 种，平铺一个下拉里找起来太慢（还会继续加）。
@@ -543,6 +576,15 @@ watch(
       <t-button
         size="small"
         variant="outline"
+        :theme="nodeListOpen ? 'primary' : 'default'"
+        :disabled="!store.workflow.nodes.length"
+        title="按名字/类型搜索节点，点一下直接跳过去"
+        @click="nodeListOpen = !nodeListOpen"
+        >节点列表 {{ store.workflow.nodes.length }}</t-button
+      >
+      <t-button
+        size="small"
+        variant="outline"
         :disabled="store.selectedIndex < 0"
         @click="markStart"
         >设为起点</t-button
@@ -587,6 +629,31 @@ watch(
       >
     </div>
 
+    <div v-if="nodeListOpen" class="af-nodelist">
+      <div class="af-nodelist-head">
+        <input
+          v-model="nodeQuery"
+          class="af-nodelist-input"
+          placeholder="搜索节点名 / 类型…"
+          @keydown.esc.prevent="nodeListOpen = false"
+        />
+        <button class="af-nodelist-x" title="关闭" @click="nodeListOpen = false">×</button>
+      </div>
+      <div class="af-nodelist-body">
+        <button
+          v-for="it in nodeList"
+          :key="it.n.uid"
+          class="af-nodelist-row"
+          :class="{ on: it.i === store.selectedIndex }"
+          @click="focusNode(it.i)"
+        >
+          <span class="af-nodelist-idx">{{ it.i + 1 }}</span>
+          <span class="af-nodelist-name">{{ it.n.name || it.typeName }}</span>
+          <span class="af-nodelist-type">{{ it.typeName }}</span>
+        </button>
+        <div v-if="!nodeList.length" class="af-nodelist-empty">没有匹配的节点</div>
+      </div>
+    </div>
     <div class="af-canvas" :class="{ 'af-connecting': connecting }">
       <VueFlow
         :nodes="vNodes"
@@ -704,6 +771,7 @@ watch(
   gap: 8px;
   flex: 1;
   min-height: 0;
+  position: relative; /* 节点列表面板绝对定位的参照 */
 }
 .af-flow-bar {
   display: flex;
@@ -713,6 +781,89 @@ watch(
   flex-wrap: wrap;
   gap: 6px;
   flex: none;
+}
+.af-nodelist {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  z-index: 6;
+  width: 280px;
+  max-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.af-nodelist-head {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid #eef0f3;
+}
+.af-nodelist-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid #dcdfe5;
+  border-radius: 5px;
+  outline: none;
+}
+.af-nodelist-x {
+  border: 0;
+  background: none;
+  font-size: 16px;
+  line-height: 1;
+  color: #8a90a0;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.af-nodelist-body {
+  overflow-y: auto;
+  padding: 2px 0;
+}
+.af-nodelist-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.af-nodelist-row:hover {
+  background: #f2f5fa;
+}
+.af-nodelist-row.on {
+  background: #e6f0ff;
+}
+.af-nodelist-idx {
+  color: #a0a6b3;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 18px;
+}
+.af-nodelist-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #2b2f38;
+}
+.af-nodelist-type {
+  flex: 0 0 auto;
+  color: #9aa1ae;
+  font-size: 11px;
+}
+.af-nodelist-empty {
+  padding: 8px;
+  font-size: 12px;
+  color: #9aa1ae;
 }
 .af-canvas {
   position: relative;
