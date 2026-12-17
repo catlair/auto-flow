@@ -2712,7 +2712,9 @@ def test_executor_warns_when_a_node_keeps_running(monkeypatch, caplog):
     ex = Executor()
     seen: list = []
     _patch_wait(monkeypatch, ex, seen)
-    monkeypatch.setattr(Executor, "MAX_STEPS", 60)
+    # 告警阈值是 60 次访问（20 次在长对局里 3 分钟就弹一次，太吵），
+    # 所以步数上限要放到能走到 60 次以上。
+    monkeypatch.setattr(Executor, "MAX_STEPS", 300)
     wf = _graph(("delay", {"ms": 1}), ("delay", {"ms": 1}),
                 edges=[(0, PORT_OUT, 1), (1, PORT_OUT, 0)])
     with caplog.at_level(_logging.WARNING):

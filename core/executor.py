@@ -170,7 +170,9 @@ class Executor:
                 return
 
             visits[cur] = visits.get(cur, 0) + 1
-            if visits[cur] % 20 == 0 and (cur, visits[cur]) not in warned:
+            # 告警阈值从 20 提到 60：对局中「判定·对局内 ↔ 空等 8s」这种正常长等待
+            # 20 次才 3 分钟，一局十几分钟就会一直弹「疑似卡住」——真卡住时反而被噪声淹没。
+            if visits[cur] % 60 == 0 and (cur, visits[cur]) not in warned:
                 warned.add((cur, visits[cur]))
                 nm = by_uid[cur].name if cur in by_uid else cur
                 logger.warning("疑似卡住：节点「%s」本轮已执行 %d 次。"
